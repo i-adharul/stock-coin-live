@@ -17,3 +17,18 @@ export function colorOf(value) {
   if (value == null || value === 0) return "text-muted";
   return value > 0 ? "text-up" : "text-down";
 }
+
+// "2 jam yang lalu" (news, AI summary, old prices).
+export function timeAgo(iso) {
+  const minutes = Math.round((new Date(iso).getTime() - Date.now()) / 60000);
+  const format = new Intl.RelativeTimeFormat("id", { numeric: "auto" });
+  if (Math.abs(minutes) < 60) return format.format(minutes, "minute");
+  if (Math.abs(minutes) < 24 * 60) return format.format(Math.round(minutes / 60), "hour");
+  return format.format(Math.round(minutes / (24 * 60)), "day");
+}
+
+// VX-05: a price older than this means the poller could not refresh it (CoinGecko itself runs 1–5 minutes behind).
+export function staleWarning(updatedAt) {
+  if (!updatedAt || Date.now() - new Date(updatedAt).getTime() < 10 * 60 * 1000) return null;
+  return `Data terakhir ${timeAgo(updatedAt)}`;
+}

@@ -3,17 +3,8 @@ import { Link, useParams } from "react-router";
 import http from "../helpers/http";
 import socket from "../helpers/socket";
 import { errorMessage, sectorNames } from "../helpers/alert";
-import { formatNumber, formatMarketCap, colorOf } from "../helpers/format";
+import { formatNumber, formatMarketCap, colorOf, timeAgo, staleWarning } from "../helpers/format";
 import { StarButton } from "../components/AssetTable";
-
-// "2 jam yang lalu" for the news list.
-function timeAgo(iso) {
-  const minutes = Math.round((new Date(iso).getTime() - Date.now()) / 60000);
-  const format = new Intl.RelativeTimeFormat("id", { numeric: "auto" });
-  if (Math.abs(minutes) < 60) return format.format(minutes, "minute");
-  if (Math.abs(minutes) < 24 * 60) return format.format(Math.round(minutes / 60), "hour");
-  return format.format(Math.round(minutes / (24 * 60)), "day");
-}
 
 function Stat({ label, value, className = "" }) {
   return (
@@ -119,6 +110,7 @@ export default function AssetDetailPage() {
   const summary = insight && insight.symbol === symbol ? insight : null;
   const isCoin = asset.type === "coin";
   const percent = isCoin ? quote.changePercent24h : quote.changePercent;
+  const stale = isCoin ? staleWarning(quote.updatedAt) : null;
 
   return (
     <div className="space-y-5">
@@ -162,6 +154,7 @@ export default function AssetDetailPage() {
                 ? `${percent == null ? "—" : formatNumber(percent, true, true) + "%"} (24 jam)`
                 : `${formatNumber(quote.change, true)} (${percent == null ? "—" : formatNumber(percent, true, true) + "%"})`}
             </p>
+            {stale && <p className="text-xs text-primary mt-1">⚠ {stale}</p>}
           </div>
           <StarButton assetId={asset.id} withLabel />
         </div>
