@@ -38,7 +38,7 @@ async function getProfile(symbol) {
     country: data.country,
     exchange: data.exchange,
     // Finnhub gives the market cap in millions of USD.
-    marketCap: data.marketCapitalization * 1000000,
+    marketCap: Math.round(data.marketCapitalization * 1000000),
     website: data.weburl,
   };
 }
