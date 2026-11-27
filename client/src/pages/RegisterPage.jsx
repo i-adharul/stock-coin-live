@@ -7,23 +7,20 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState({ field: "", text: "" });
+  const [error, setError] = useState("");
   const navigate = useNavigate();
 
   async function handleSubmit(e) {
     e.preventDefault();
     try {
       setLoading(true);
-      setError({ field: "", text: "" });
+      setError("");
       await http.post("/register", { email, password });
 
       await showSuccess("Akun berhasil dibuat", "Silakan masuk dengan email dan password Anda.");
       navigate("/login");
     } catch (err) {
-      // Show the server message under the field it is about (the API messages start with the field name).
-      const message = err.response?.data?.message || "";
-      const field = message.startsWith("Email") ? "email" : message.startsWith("Password") ? "password" : "form";
-      setError({ field, text: errorMessage(err) });
+      setError(errorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -41,27 +38,25 @@ export default function RegisterPage() {
           <span className="text-sm font-medium">Email</span>
           <input
             type="email"
-            className={`input w-full bg-base-100 ${error.field === "email" ? "input-error" : ""}`}
+            className="input w-full bg-base-100"
             placeholder="nama@email.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
-          {error.field === "email" && <span className="block text-sm text-error">{error.text}</span>}
         </label>
         <label className="block space-y-1.5">
           <span className="text-sm font-medium">Password</span>
           <input
             type="password"
-            className={`input w-full bg-base-100 ${error.field === "password" ? "input-error" : ""}`}
+            className="input w-full bg-base-100"
             placeholder="Minimal 5 karakter"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          {error.field === "password" && <span className="block text-sm text-error">{error.text}</span>}
         </label>
-        {error.field === "form" && (
-          <p role="alert" className="text-sm text-error">
-            {error.text}
+        {error && (
+          <p role="alert" className="border border-error/40 bg-error/10 rounded-lg p-3 text-sm">
+            {error}
           </p>
         )}
         <button type="submit" className="btn btn-primary w-full" disabled={loading}>

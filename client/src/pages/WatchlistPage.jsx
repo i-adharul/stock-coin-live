@@ -3,14 +3,13 @@ import { Link } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchWatchlist, removeFromWatchlist, applyPrices } from "../features/watchlistSlice";
 import socket from "../helpers/socket";
-import { formatNumber, colorOf } from "../helpers/format";
+import { formatNumber, colorOf, formatPercent } from "../helpers/format";
 
 export default function WatchlistPage() {
   const { data, loaded, busy } = useSelector((state) => state.watchlist);
   const dispatch = useDispatch();
 
   useEffect(() => {
-    // Fresh prices on every visit, then live updates from the same "prices" event as the other pages.
     dispatch(fetchWatchlist());
     const onPrices = (items) => dispatch(applyPrices(items));
     socket.on("prices", onPrices);
@@ -81,11 +80,11 @@ export default function WatchlistPage() {
                 <div className="text-right tabular-nums">
                   <p className="font-semibold">{formatNumber(el.Asset.price)}</p>
                   <p className={`text-sm lg:hidden ${colorOf(el.Asset.changePercent)}`}>
-                    {el.Asset.changePercent == null ? "—" : `${formatNumber(el.Asset.changePercent, true, true)}%`}
+                    {formatPercent(el.Asset.changePercent)}
                   </p>
                 </div>
                 <p className={`hidden lg:block text-right tabular-nums ${colorOf(el.Asset.changePercent)}`}>
-                  {el.Asset.changePercent == null ? "—" : `${formatNumber(el.Asset.changePercent, true, true)}%`}
+                  {formatPercent(el.Asset.changePercent)}
                 </p>
                 <button
                   type="button"

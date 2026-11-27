@@ -4,6 +4,7 @@ import { fetchAssets, applyPrices } from "../features/assetSlice";
 import AssetTable from "../components/AssetTable";
 import { sectorNames } from "../helpers/alert";
 import socket from "../helpers/socket";
+import { staleWarning } from "../helpers/format";
 
 // "Senin 21.30–04.00" in WIB. A trading day is always 6.5 hours, so the close follows from the open,
 // and the WIB hours are right with and without US daylight saving time.
@@ -39,7 +40,6 @@ export default function MarketsPage() {
     socket.on("disconnect", onDisconnect);
     socket.connect();
 
-    // Re-render every second for "Diperbarui N detik lalu".
     const timer = setInterval(() => setNow(Date.now()), 1000);
 
     return () => {
@@ -56,6 +56,9 @@ export default function MarketsPage() {
   const stocks = data.filter((el) => el.type === "stock");
   const coins = data.filter((el) => el.type === "coin");
   const shown = tab === "stock" ? stocks.filter((el) => !sector || el.sector === sector) : coins;
+  // Stock prices are expected to be old while the market is closed, so only coins (always) and open-market stocks warn.
+  const newest = (list) => list.reduce((max, el) => (el.updatedAt && el.updatedAt > max ? el.updatedAt : max), "");
+  const stale = tab === "coin" ? staleWarning(newest(coins)) : market?.usStockOpen ? staleWarning(newest(stocks)) : null;
   const seconds = updatedAt ? Math.max(0, Math.round((now - updatedAt) / 1000)) : null;
 
   const tabClass = (name) => `btn btn-sm gap-2 ${tab === name ? "btn-primary" : "btn-ghost"}`;
@@ -118,6 +121,7 @@ export default function MarketsPage() {
             </span>
           )}
           {connected && seconds !== null && <span className="text-muted">Diperbarui {seconds} detik lalu</span>}
+          {stale && <span className="text-primary">⚠ {stale}</span>}
         </div>
       </div>
 

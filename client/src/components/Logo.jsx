@@ -1,4 +1,3 @@
-// Amber circle with a pulse line, the same mark as the landing page and the favicon.
 export default function Logo() {
   return (
     <span className="flex items-center gap-2.5 font-bold text-lg tracking-tight">

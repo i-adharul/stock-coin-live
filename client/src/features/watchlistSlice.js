@@ -29,7 +29,6 @@ export const watchlistSlice = createSlice({
       state.data.push(action.payload);
       state.data.sort((a, b) => a.id - b.id);
     },
-    // Socket.IO "prices" event, same idea as the Markets page.
     applyPrices: (state, action) => {
       action.payload.forEach((item) => {
         const el = state.data.find((row) => row.Asset.symbol === item.symbol);

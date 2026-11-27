@@ -2,9 +2,8 @@ import { Link } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
 import { addToWatchlist, removeFromWatchlist } from "../features/watchlistSlice";
 import { sectorNames } from "../helpers/alert";
-import { formatNumber, formatMarketCap, colorOf } from "../helpers/format";
+import { formatNumber, formatMarketCap, colorOf, formatPercent } from "../helpers/format";
 
-// Watchlist star, used in the table rows and (with a label) on the detail page.
 export function StarButton({ assetId, withLabel }) {
   const dispatch = useDispatch();
   const { data, busy } = useSelector((state) => state.watchlist);
@@ -76,12 +75,13 @@ export default function AssetTable({ assets, type, footer }) {
             <div className="text-right tabular-nums">
               <p className="font-semibold">{formatNumber(asset.price)}</p>
               <p className={`text-sm lg:hidden ${colorOf(asset.changePercent)}`}>
-                {asset.changePercent == null ? "—" : `${formatNumber(asset.changePercent, true, true)}%`}
+                {formatPercent(asset.changePercent)}
               </p>
+              {asset.type === "coin" && <p className="text-xs text-muted lg:hidden">Kap. {formatMarketCap(asset.marketCap)}</p>}
             </div>
             <p className={`hidden lg:block text-right tabular-nums ${colorOf(asset.change)}`}>{formatNumber(asset.change, true)}</p>
             <p className={`hidden lg:block text-right tabular-nums ${colorOf(asset.changePercent)}`}>
-              {asset.changePercent == null ? "—" : `${formatNumber(asset.changePercent, true, true)}%`}
+              {formatPercent(asset.changePercent)}
             </p>
             <p className="hidden lg:block pl-6 tabular-nums">
               {asset.type === "coin"
