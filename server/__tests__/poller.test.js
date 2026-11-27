@@ -1,0 +1,144 @@
+const { EventEmitter } = require("events");
+
+jest.mock("../models", () => ({ Asset: { findAll: jest.fn() } }));
+jest.mock("../helpers/finnhub");
+jest.mock("../helpers/coingecko");
+jest.mock("../helpers/cache");
+jest.mock("../helpers/market");
+
+const stocks = [{ symbol: "AAPL" }, { symbol: "MSFT" }];
+const coins = [
+  { symbol: "BTC", coingeckoId: "bitcoin" },
+  { symbol: "ETH", coingeckoId: "ethereum" },
+];
+const quote = { price: 355.58, change: 1.51, changePercent: 0.42 };
+const btc = { price: 61724, change: 896.1, changePercent: 1.47, marketCap: 1, updatedAt: "x" };
+
+let poller, Asset, getQuote, getCoinPrices, setCache, isMarketOpen;
+
+// A fake Socket.IO server: only what the poller uses.
+function fakeIo() {
+  const io = new EventEmitter();
+  io.engine = { clientsCount: 0 };
+  io.connect = () => {
+    const socket = new EventEmitter();
+    io.engine.clientsCount++;
+    io.emit("connection", socket);
+    return socket;
+  };
+  io.disconnect = (socket) => {
+    io.engine.clientsCount--;
+    socket.emit("disconnect");
+  };
+  return io;
+}
+
+beforeEach(() => {
+  jest.useFakeTimers();
+  // A fresh poller (and fresh mocks) for every test, so its "closing prices saved" flag starts clean.
+  jest.resetModules();
+  poller = require("../poller");
+  ({ Asset } = require("../models"));
+  ({ getQuote } = require("../helpers/finnhub"));
+  ({ getCoinPrices } = require("../helpers/coingecko"));
+  ({ setCache } = require("../helpers/cache"));
+  ({ isMarketOpen } = require("../helpers/market"));
+  Asset.findAll.mockImplementation(({ where }) => (where.type === "stock" ? stocks : coins));
+  getQuote.mockResolvedValue(quote);
+  getCoinPrices.mockResolvedValue({ bitcoin: btc, ethereum: btc });
+  setCache.mockResolvedValue();
+  isMarketOpen.mockReturnValue(true);
+  jest.spyOn(console, "log").mockImplementation(() => {});
+});
+
+afterEach(() => {
+  poller.stop();
+  jest.useRealTimers();
+});
+
+describe("poller", () => {
+  test("writes every stock and coin price to the cache with a TTL", async () => {
+    poller.start();
+    await jest.advanceTimersByTimeAsync(0);
+
+    expect(getQuote).toHaveBeenCalledTimes(2);
+    expect(getCoinPrices).toHaveBeenCalledTimes(1);
+    expect(getCoinPrices).toHaveBeenCalledWith(["bitcoin", "ethereum"]);
+    expect(setCache).toHaveBeenCalledWith("price:AAPL", quote, 604800);
+    expect(setCache).toHaveBeenCalledWith("price:MSFT", quote, 604800);
+    expect(setCache).toHaveBeenCalledWith("price:BTC", btc, 604800);
+    expect(setCache).toHaveBeenCalledWith("price:ETH", btc, 604800);
+  });
+
+  test("polls again every 30 seconds while the market is open", async () => {
+    poller.start();
+    await jest.advanceTimersByTimeAsync(60000);
+
+    expect(getQuote).toHaveBeenCalledTimes(6);
+    expect(getCoinPrices).toHaveBeenCalledTimes(3);
+  });
+
+  test("market closed: stocks are fetched once at the start, coins keep going", async () => {
+    isMarketOpen.mockReturnValue(false);
+    poller.start();
+    await jest.advanceTimersByTimeAsync(90000);
+
+    expect(getQuote).toHaveBeenCalledTimes(2);
+    expect(getCoinPrices).toHaveBeenCalledTimes(4);
+  });
+
+  test("market closes: one more stock fetch for the closing prices, then none", async () => {
+    poller.start();
+    await jest.advanceTimersByTimeAsync(0);
+    isMarketOpen.mockReturnValue(false);
+    await jest.advanceTimersByTimeAsync(90000);
+
+    expect(getQuote).toHaveBeenCalledTimes(4);
+  });
+
+  test("API errors are logged once per poll and do not stop the poller", async () => {
+    getQuote.mockRejectedValue(new Error("timeout of 8000ms exceeded"));
+    getCoinPrices.mockRejectedValue(new Error("Request failed with status code 429"));
+    poller.start();
+    await jest.advanceTimersByTimeAsync(30000);
+
+    expect(console.log).toHaveBeenCalledWith("Stock poll: 2 of 2 failed, old prices kept");
+    expect(console.log).toHaveBeenCalledWith("Coin poll failed, old prices kept: Request failed with status code 429");
+    expect(setCache).not.toHaveBeenCalled();
+
+    getQuote.mockResolvedValue(quote);
+    getCoinPrices.mockResolvedValue({ bitcoin: btc, ethereum: btc });
+    await jest.advanceTimersByTimeAsync(30000);
+
+    expect(setCache).toHaveBeenCalledWith("price:AAPL", quote, 604800);
+    expect(setCache).toHaveBeenCalledWith("price:BTC", btc, 604800);
+  });
+
+  test("a database error does not crash the poller", async () => {
+    Asset.findAll.mockRejectedValue(new Error("connection refused"));
+    poller.start();
+    await jest.advanceTimersByTimeAsync(30000);
+
+    expect(console.log).toHaveBeenCalledWith("Poll failed: connection refused");
+  });
+
+  test("starts with the first client and stops when the last client leaves", async () => {
+    const io = fakeIo();
+    poller.watch(io);
+    await jest.advanceTimersByTimeAsync(60000);
+    expect(getCoinPrices).not.toHaveBeenCalled();
+
+    const first = io.connect();
+    const second = io.connect();
+    await jest.advanceTimersByTimeAsync(0);
+    expect(getCoinPrices).toHaveBeenCalledTimes(1); // the second client does not start a second poller
+
+    io.disconnect(first);
+    await jest.advanceTimersByTimeAsync(30000);
+    expect(getCoinPrices).toHaveBeenCalledTimes(2); // one client is still watching
+
+    io.disconnect(second);
+    await jest.advanceTimersByTimeAsync(90000);
+    expect(getCoinPrices).toHaveBeenCalledTimes(2); // nobody is watching: no more calls
+  });
+});
