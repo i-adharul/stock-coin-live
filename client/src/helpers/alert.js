@@ -11,6 +11,9 @@ const messages = {
   "Not found": "Data tidak ditemukan.",
   "Invalid token": "Sesi Anda berakhir, silakan masuk lagi.",
   "Internal server error": "Terjadi kesalahan di server. Coba lagi sebentar.",
+  "Asset is already in your watchlist": "Aset ini sudah ada di watchlist Anda.",
+  "Asset is not in your watchlist": "Aset ini sudah tidak ada di watchlist Anda.",
+  "Asset not found": "Aset tidak ditemukan.",
 };
 
 // Sector names in the data are English too.
@@ -27,6 +30,20 @@ export function errorMessage(err) {
   const message = err.response?.data?.message;
   if (!message) return "Tidak bisa terhubung ke server. Coba lagi sebentar.";
   return messages[message] || message;
+}
+
+// A small toast in the corner, so a failed star click does not block the page.
+export function showError(err) {
+  return Swal.fire({
+    toast: true,
+    position: "top-end",
+    icon: "error",
+    text: errorMessage(err),
+    timer: 4000,
+    showConfirmButton: false,
+    background: "#131a22",
+    color: "#e6edf3",
+  });
 }
 
 export function showSuccess(title, text) {

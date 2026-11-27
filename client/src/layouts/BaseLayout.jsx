@@ -1,8 +1,19 @@
+import { useEffect } from "react";
+import { useDispatch } from "react-redux";
 import { Navigate, Outlet } from "react-router";
 import Navbar from "../components/Navbar";
+import { fetchWatchlist } from "../features/watchlistSlice";
 
 export default function BaseLayout() {
-  if (!localStorage.getItem("access_token")) {
+  const dispatch = useDispatch();
+  const loggedIn = Boolean(localStorage.getItem("access_token"));
+
+  // Loaded once for every page: the stars on Markets and Detail read it.
+  useEffect(() => {
+    if (loggedIn) dispatch(fetchWatchlist());
+  }, [loggedIn, dispatch]);
+
+  if (!loggedIn) {
     return <Navigate to="/login" />;
   }
 
