@@ -1,6 +1,7 @@
 const express = require("express");
 const { sequelize } = require("../models");
 const redis = require("../config/redis");
+const UserController = require("../controllers/UserController");
 const router = express.Router();
 
 router.get("/health", async (req, res) => {
@@ -25,5 +26,8 @@ router.get("/health", async (req, res) => {
     res.status(503).json({ status: "error", database, redis: cache });
   }
 });
+
+router.post("/register", UserController.register);
+router.post("/login", UserController.login);
 
 module.exports = router;
