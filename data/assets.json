@@ -1,0 +1,202 @@
+[
+  {
+    "symbol": "AAPL",
+    "name": "Apple Inc.",
+    "type": "stock",
+    "sector": "Technology",
+    "coingeckoId": null,
+    "logoUrl": "https://static2.finnhub.io/file/publicdatany/finnhubimage/stock_logo/AAPL.png"
+  },
+  {
+    "symbol": "MSFT",
+    "name": "Microsoft Corporation",
+    "type": "stock",
+    "sector": "Technology",
+    "coingeckoId": null,
+    "logoUrl": "https://static2.finnhub.io/file/publicdatany/finnhubimage/stock_logo/MSFT.png"
+  },
+  {
+    "symbol": "NVDA",
+    "name": "NVIDIA Corporation",
+    "type": "stock",
+    "sector": "Technology",
+    "coingeckoId": null,
+    "logoUrl": "https://static2.finnhub.io/file/publicdatany/finnhubimage/stock_logo/942959144056.png"
+  },
+  {
+    "symbol": "GOOGL",
+    "name": "Alphabet Inc.",
+    "type": "stock",
+    "sector": "Communication",
+    "coingeckoId": null,
+    "logoUrl": "https://static2.finnhub.io/file/publicdatany/finnhubimage/stock_logo/GOOG.png"
+  },
+  {
+    "symbol": "AMZN",
+    "name": "Amazon.com Inc.",
+    "type": "stock",
+    "sector": "Consumer",
+    "coingeckoId": null,
+    "logoUrl": "https://static2.finnhub.io/file/publicdatany/finnhubimage/stock_logo/AMZN.png"
+  },
+  {
+    "symbol": "META",
+    "name": "Meta Platforms Inc.",
+    "type": "stock",
+    "sector": "Communication",
+    "coingeckoId": null,
+    "logoUrl": "https://static2.finnhub.io/file/publicdatany/finnhubimage/stock_logo/FB.png"
+  },
+  {
+    "symbol": "TSLA",
+    "name": "Tesla Inc.",
+    "type": "stock",
+    "sector": "Consumer",
+    "coingeckoId": null,
+    "logoUrl": "https://static2.finnhub.io/file/publicdatany/finnhubimage/stock_logo/TSLA.png"
+  },
+  {
+    "symbol": "AVGO",
+    "name": "Broadcom Inc.",
+    "type": "stock",
+    "sector": "Technology",
+    "coingeckoId": null,
+    "logoUrl": "https://static2.finnhub.io/file/publicdatany/finnhubimage/stock_logo/AVGO.png"
+  },
+  {
+    "symbol": "JPM",
+    "name": "JPMorgan Chase & Co.",
+    "type": "stock",
+    "sector": "Financial",
+    "coingeckoId": null,
+    "logoUrl": "https://static2.finnhub.io/file/publicdatany/finnhubimage/stock_logo/JPM.png"
+  },
+  {
+    "symbol": "V",
+    "name": "Visa Inc.",
+    "type": "stock",
+    "sector": "Financial",
+    "coingeckoId": null,
+    "logoUrl": "https://static2.finnhub.io/file/publicdatany/finnhubimage/stock_logo/V.png"
+  },
+  {
+    "symbol": "MA",
+    "name": "Mastercard Inc.",
+    "type": "stock",
+    "sector": "Financial",
+    "coingeckoId": null,
+    "logoUrl": "https://static2.finnhub.io/file/publicdatany/finnhubimage/stock_logo/MA.png"
+  },
+  {
+    "symbol": "UNH",
+    "name": "UnitedHealth Group Inc.",
+    "type": "stock",
+    "sector": "Healthcare",
+    "coingeckoId": null,
+    "logoUrl": "https://static2.finnhub.io/file/publicdatany/finnhubimage/stock_logo/UNH.png"
+  },
+  {
+    "symbol": "LLY",
+    "name": "Eli Lilly and Company",
+    "type": "stock",
+    "sector": "Healthcare",
+    "coingeckoId": null,
+    "logoUrl": "https://static2.finnhub.io/file/publicdatany/finnhubimage/stock_logo/LLY.png"
+  },
+  {
+    "symbol": "JNJ",
+    "name": "Johnson & Johnson",
+    "type": "stock",
+    "sector": "Healthcare",
+    "coingeckoId": null,
+    "logoUrl": "https://static2.finnhub.io/file/publicdatany/finnhubimage/stock_logo/JNJ.png"
+  },
+  {
+    "symbol": "XOM",
+    "name": "Exxon Mobil Corporation",
+    "type": "stock",
+    "sector": "Energy",
+    "coingeckoId": null,
+    "logoUrl": "https://static2.finnhub.io/file/publicdatany/finnhubimage/stock_logo/960001797516.png"
+  },
+  {
+    "symbol": "WMT",
+    "name": "Walmart Inc.",
+    "type": "stock",
+    "sector": "Consumer",
+    "coingeckoId": null,
+    "logoUrl": "https://static2.finnhub.io/file/publicdatany/finnhubimage/stock_logo/WMT.png"
+  },
+  {
+    "symbol": "PG",
+    "name": "Procter & Gamble Co.",
+    "type": "stock",
+    "sector": "Consumer",
+    "coingeckoId": null,
+    "logoUrl": "https://static2.finnhub.io/file/publicdatany/finnhubimage/stock_logo/PG.png"
+  },
+  {
+    "symbol": "KO",
+    "name": "Coca-Cola Co.",
+    "type": "stock",
+    "sector": "Consumer",
+    "coingeckoId": null,
+    "logoUrl": "https://static2.finnhub.io/file/publicdatany/finnhubimage/stock_logo/KO.png"
+  },
+  {
+    "symbol": "NFLX",
+    "name": "Netflix Inc.",
+    "type": "stock",
+    "sector": "Communication",
+    "coingeckoId": null,
+    "logoUrl": "https://static2.finnhub.io/file/publicdatany/finnhubimage/stock_logo/NFLX.png"
+  },
+  {
+    "symbol": "AMD",
+    "name": "Advanced Micro Devices Inc.",
+    "type": "stock",
+    "sector": "Technology",
+    "coingeckoId": null,
+    "logoUrl": "https://static2.finnhub.io/file/publicdatany/finnhubimage/stock_logo/AMD.png"
+  },
+  {
+    "symbol": "BTC",
+    "name": "Bitcoin",
+    "type": "coin",
+    "sector": null,
+    "coingeckoId": "bitcoin",
+    "logoUrl": "https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png?1696501400"
+  },
+  {
+    "symbol": "ETH",
+    "name": "Ethereum",
+    "type": "coin",
+    "sector": null,
+    "coingeckoId": "ethereum",
+    "logoUrl": "https://coin-images.coingecko.com/coins/images/279/large/ethereum.png?1696501628"
+  },
+  {
+    "symbol": "SOL",
+    "name": "Solana",
+    "type": "coin",
+    "sector": null,
+    "coingeckoId": "solana",
+    "logoUrl": "https://coin-images.coingecko.com/coins/images/4128/large/solana.png?1718769756"
+  },
+  {
+    "symbol": "BNB",
+    "name": "BNB",
+    "type": "coin",
+    "sector": null,
+    "coingeckoId": "binancecoin",
+    "logoUrl": "https://coin-images.coingecko.com/coins/images/825/large/bnb-icon2_2x.png?1696501970"
+  },
+  {
+    "symbol": "XRP",
+    "name": "XRP",
+    "type": "coin",
+    "sector": null,
+    "coingeckoId": "ripple",
+    "logoUrl": "https://coin-images.coingecko.com/coins/images/44/large/xrp-symbol-white-128.png?1696501442"
+  }
+]
