@@ -36,6 +36,8 @@ class AssetController {
             change: price ? price.change : null,
             changePercent: price ? price.changePercent : null,
             updatedAt: price ? price.updatedAt : null,
+            // Only the coin prices (CoinGecko) carry a market cap; stocks get null.
+            marketCap: price && price.marketCap != null ? price.marketCap : null,
           };
         })
       );
