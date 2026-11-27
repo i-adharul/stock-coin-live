@@ -7,32 +7,32 @@ import { showError } from "../helpers/alert";
 const GITHUB = "https://github.com/i-adharul/stock-coin-live";
 
 const problems = [
-  ["Berita dan angka sulit dibaca cepat", "Investor pemula mengikuti saham AS dan kripto, tapi beritanya berbahasa Inggris dan angkanya mentah."],
+  ["Harga tersebar di banyak tempat", "Harga saham AS dan kripto biasanya dicek di situs yang berbeda-beda."],
   ["Harus refresh berulang kali", "Mengecek harga berarti membuka beberapa situs dan menekan refresh terus-menerus."],
 ];
 const features = [
   ["Harga bergerak tanpa refresh", "Harga baru dikirim langsung ke browser lewat Socket.IO dan berkedip hijau atau merah saat berubah."],
   ["Saham dan kripto di satu layar", "20 saham besar AS dan 5 koin. Saat bursa AS tutup, tab Koin tetap bergerak 24 jam."],
-  ["Ringkasan AI berbahasa Indonesia", "Setiap aset punya ringkasan singkat dari Gemini berdasarkan harga dan berita terbaru."],
-  ["Watchlist pribadi", "Tandai bintang pada saham dan koin favorit, lalu pantau semuanya di satu halaman."],
+  ["Detail dan berita terbaru", "Setiap aset punya halaman detail: harga, statistik harian, dan 5 berita terbaru."],
+  ["Jam bursa dalam WIB", "Saat bursa AS tutup, banner menunjukkan kapan buka lagi dalam WIB dan tab Koin dibuka lebih dulu."],
 ];
 const steps = [
-  ["Masuk dengan satu klik", "Pakai akun demo tanpa password. Watchlist demo sudah berisi 2 saham dan 2 koin."],
+  ["Masuk dengan satu klik", "Pakai akun demo, tanpa daftar dan tanpa password."],
   ["Lihat harga bergerak", "Pilih tab Saham atau Koin. Harga diperbarui otomatis tiap 30 detik."],
-  ["Buka aset untuk ringkasan AI", "Halaman detail menampilkan harga, berita terbaru, dan ringkasan AI."],
+  ["Buka aset untuk detailnya", "Halaman detail menampilkan harga, statistik harian, dan berita terbaru."],
 ];
 const faqs = [
   ["Kenapa harga saham tidak bergerak siang hari?", "Bursa saham AS buka pukul 21.30–04.00 WIB (20.30–03.00 WIB saat musim panas AS). Di luar jam itu yang tampil adalah harga penutupan terakhir, sementara kripto tetap bergerak 24 jam."],
   ["Apakah ini saran investasi?", "Bukan. Ini proyek portofolio; data dan ringkasan AI hanya untuk informasi."],
-  ["Apakah data demo direset?", "Ya, setiap hari pukul 03.00 WIB semua data kembali ke awal, termasuk akun yang baru didaftarkan."],
-  ["Dari mana datanya?", "Harga dan berita saham dari Finnhub, harga koin dari CoinGecko, ringkasan dari Gemini."],
+  ["Apakah data demo direset?", "Ya, setiap hari pukul 03.00 WIB data demo kembali ke awal."],
+  ["Dari mana datanya?", "Harga dan berita saham dari Finnhub, harga koin dari CoinGecko."],
 ];
 const diagram = `Finnhub, CoinGecko ─► poller (tiap 30 detik, hanya saat ada pengunjung)
                           │
                           ▼
                         Redis ─► Socket.IO "prices" ─► browser
-Gemini ─► ringkasan AI ─► Redis (disimpan 6 jam)
-PostgreSQL: User, Asset, Watchlist`;
+Profil dan berita Finnhub ─► Redis (24 jam / 30 menit)
+PostgreSQL: User, Asset`;
 
 function Section({ id, label, title, children, dark }) {
   return (
@@ -101,7 +101,7 @@ export default function LandingPage() {
           Harga saham AS dan kripto, <span className="text-primary">bergerak langsung</span> di layar.
         </h1>
         <p className="text-lg text-muted mt-5 max-w-2xl">
-          Pantau 20 saham besar AS dan 5 koin kripto tanpa refresh, plus ringkasan AI berbahasa Indonesia. Bukan saran investasi.
+          Pantau 20 saham besar AS dan 5 koin kripto tanpa refresh, lengkap dengan berita terbaru. Bukan saran investasi.
         </p>
         <div className="flex flex-wrap gap-3 mt-8">
           {demoButton}
@@ -127,7 +127,7 @@ export default function LandingPage() {
         </p>
         <pre className="bg-base-200 border border-base-300 rounded-xl p-5 mt-6 text-xs sm:text-sm overflow-x-auto">{diagram}</pre>
         <p className="text-sm text-muted mt-6">
-          Node.js · Express · Socket.IO · Redis · PostgreSQL · Sequelize · React · Redux · Tailwind · Finnhub · CoinGecko · Gemini · Jest
+          Node.js · Express · Socket.IO · Redis · PostgreSQL · Sequelize · React · Redux · Tailwind · Finnhub · CoinGecko · Jest
         </p>
         <a href={GITHUB} target="_blank" rel="noopener noreferrer" className="btn btn-outline border-base-300 mt-6">
           Lihat kode di GitHub
