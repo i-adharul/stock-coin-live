@@ -23,7 +23,8 @@
     "pg": "^8.23.1",
     "pg-hstore": "^2.3.4",
     "redis": "^6.4.0",
-    "sequelize": "^6.37.8"
+    "sequelize": "^6.37.8",
+    "socket.io": "^4.8.4"
   },
   "devDependencies": {
     "jest": "^30.5.2",
