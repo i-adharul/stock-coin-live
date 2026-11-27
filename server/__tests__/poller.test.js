@@ -11,7 +11,7 @@ const coins = [
   { symbol: "BTC", coingeckoId: "bitcoin" },
   { symbol: "ETH", coingeckoId: "ethereum" },
 ];
-const quote = { price: 355.58, change: 1.51, changePercent: 0.42 };
+const quote = { price: 355.58, change: 1.51, changePercent: 0.42, high: 356.75, updatedAt: "2026-11-25T21:00:00.000Z" };
 const btc = { price: 61724, change: 896.1, changePercent: 1.47, marketCap: 1, updatedAt: "x" };
 
 let poller, Asset, getQuote, getCoinPrices, setCache, isMarketOpen;
@@ -120,6 +120,19 @@ describe("poller", () => {
     expect(setCache).toHaveBeenCalledWith("price:BTC", btc, 604800);
   });
 
+  test("a slow poll is not overlapped by the next tick", async () => {
+    // Every quote takes 40 s, so one poll of 2 stocks lasts 80 s.
+    getQuote.mockImplementation(() => new Promise((resolve) => setTimeout(() => resolve(quote), 40000)));
+    poller.start();
+    await jest.advanceTimersByTimeAsync(75000);
+
+    expect(getQuote).toHaveBeenCalledTimes(2); // ticks at 30 s and 60 s were skipped
+    expect(getCoinPrices).toHaveBeenCalledTimes(1);
+
+    await jest.advanceTimersByTimeAsync(15000); // first poll ends at 80 s, the 90 s tick runs
+    expect(getQuote).toHaveBeenCalledTimes(3);
+  });
+
   test("a database error does not crash the poller", async () => {
     Asset.findAll.mockRejectedValue(new Error("connection refused"));
     poller.start();
@@ -146,5 +159,52 @@ describe("poller", () => {
     io.disconnect(second);
     await jest.advanceTimersByTimeAsync(90000);
     expect(getCoinPrices).toHaveBeenCalledTimes(2); // nobody is watching: no more calls
+  });
+
+  describe('"prices" event', () => {
+    let io, events;
+
+    beforeEach(() => {
+      io = fakeIo();
+      events = [];
+      io.on("prices", (data) => events.push(data));
+      poller.watch(io);
+    });
+
+    test("the first poll sends every price, in the api_doc shape", async () => {
+      io.connect();
+      await jest.advanceTimersByTimeAsync(0);
+
+      expect(events).toHaveLength(1);
+      // Stocks and coins are polled at the same time, so the order is not fixed.
+      const bySymbol = Object.fromEntries(events[0].map((el) => [el.symbol, el]));
+      expect(Object.keys(bySymbol).sort()).toEqual(["AAPL", "BTC", "ETH", "MSFT"]);
+      expect(bySymbol.AAPL).toEqual({
+        symbol: "AAPL",
+        price: 355.58,
+        change: 1.51,
+        changePercent: 0.42,
+        updatedAt: "2026-11-25T21:00:00.000Z",
+      });
+      expect(bySymbol.BTC).toEqual({ symbol: "BTC", price: 61724, change: 896.1, changePercent: 1.47, updatedAt: "x" });
+    });
+
+    test("nothing is sent when no price changed", async () => {
+      io.connect();
+      await jest.advanceTimersByTimeAsync(30000);
+
+      expect(getCoinPrices).toHaveBeenCalledTimes(2);
+      expect(events).toHaveLength(1);
+    });
+
+    test("only the assets whose price changed are sent", async () => {
+      io.connect();
+      await jest.advanceTimersByTimeAsync(0);
+      getCoinPrices.mockResolvedValue({ bitcoin: { ...btc, price: 61800, updatedAt: "y" }, ethereum: btc });
+      await jest.advanceTimersByTimeAsync(30000);
+
+      expect(events).toHaveLength(2);
+      expect(events[1]).toEqual([{ symbol: "BTC", price: 61800, change: 896.1, changePercent: 1.47, updatedAt: "y" }]);
+    });
   });
 });
