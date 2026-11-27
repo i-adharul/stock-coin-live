@@ -26,11 +26,11 @@ describe("cache helper", () => {
   });
 
   test("a value is gone after its TTL", async () => {
-    await setCache("insight:BTC", { summary: "Ringkasan" }, 1);
-    expect(await getCache("insight:BTC")).toEqual({ summary: "Ringkasan" });
+    await setCache("news:BTC", [{ headline: "Berita" }], 1);
+    expect(await getCache("news:BTC")).toEqual([{ headline: "Berita" }]);
 
     await wait(1100);
 
-    expect(await getCache("insight:BTC")).toBeNull();
+    expect(await getCache("news:BTC")).toBeNull();
   });
 });

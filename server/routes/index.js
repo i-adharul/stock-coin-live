@@ -38,7 +38,6 @@ router.use(authentication);
 
 router.get("/assets", AssetController.getAssets);
 router.get("/assets/:symbol", AssetController.getAsset);
-router.get("/assets/:symbol/insight", AssetController.getInsight);
 
 router.get("/watchlist", WatchlistController.getWatchlist);
 router.post("/watchlist", WatchlistController.addToWatchlist);
