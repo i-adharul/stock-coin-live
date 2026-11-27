@@ -120,6 +120,19 @@ describe("poller", () => {
     expect(setCache).toHaveBeenCalledWith("price:BTC", btc, 604800);
   });
 
+  test("a slow poll is not overlapped by the next tick", async () => {
+    // Every quote takes 40 s, so one poll of 2 stocks lasts 80 s.
+    getQuote.mockImplementation(() => new Promise((resolve) => setTimeout(() => resolve(quote), 40000)));
+    poller.start();
+    await jest.advanceTimersByTimeAsync(75000);
+
+    expect(getQuote).toHaveBeenCalledTimes(2); // ticks at 30 s and 60 s were skipped
+    expect(getCoinPrices).toHaveBeenCalledTimes(1);
+
+    await jest.advanceTimersByTimeAsync(15000); // first poll ends at 80 s, the 90 s tick runs
+    expect(getQuote).toHaveBeenCalledTimes(3);
+  });
+
   test("a database error does not crash the poller", async () => {
     Asset.findAll.mockRejectedValue(new Error("connection refused"));
     poller.start();

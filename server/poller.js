@@ -10,6 +10,7 @@ const INTERVAL = 30 * 1000;
 const PRICE_TTL = 7 * 24 * 60 * 60;
 
 let timer = null;
+let polling = false;
 let closingPricesSaved = false;
 
 async function pollStocks() {
@@ -47,9 +48,18 @@ async function pollCoins() {
   }
 }
 
-function poll() {
-  // An error here (for example the database is down) must not crash the server; the next poll tries again.
-  return Promise.all([pollStocks(), pollCoins()]).catch((err) => console.log(`Poll failed: ${err.message}`));
+async function poll() {
+  // 20 stock calls with an 8 s timeout can take longer than 30 s; skip a tick instead of doubling the calls.
+  if (polling) return;
+  polling = true;
+  try {
+    await Promise.all([pollStocks(), pollCoins()]);
+  } catch (err) {
+    // For example the database is down: the server keeps running and the next poll tries again.
+    console.log(`Poll failed: ${err.message}`);
+  } finally {
+    polling = false;
+  }
 }
 
 function start() {
