@@ -1,24 +1,6 @@
+import { Link } from "react-router";
 import { sectorNames } from "../helpers/alert";
-
-// Prices and changes of small coins (XRP) need more decimals; percentages always have 2.
-function formatNumber(value, sign, percent) {
-  if (value == null) return "—";
-  const digits = !percent && Math.abs(value) < 1 && value !== 0 ? 4 : 2;
-  const text = Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: digits });
-  if (!sign) return text;
-  return (value < 0 ? "−" : "+") + text;
-}
-
-// Short market cap for the coin tab, for example "$1.24T".
-function formatMarketCap(value) {
-  if (value == null) return "—";
-  return value.toLocaleString("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 });
-}
-
-function colorOf(value) {
-  if (value == null || value === 0) return "text-muted";
-  return value > 0 ? "text-up" : "text-down";
-}
+import { formatNumber, formatMarketCap, colorOf } from "../helpers/format";
 
 // One markup for every width: a table-like grid on large screens, compact cards on phones.
 export default function AssetTable({ assets, type, footer }) {
@@ -36,10 +18,11 @@ export default function AssetTable({ assets, type, footer }) {
 
       <div className="space-y-2 lg:space-y-0">
         {assets.map((asset) => (
-          <div
+          <Link
+            to={`/assets/${asset.symbol}`}
             // A new key on every price change replays the flash animation.
             key={`${asset.symbol}-${asset.price}`}
-            className={`${columns} px-4 lg:px-5 py-3 bg-base-200 lg:bg-transparent border border-base-300 lg:border-0 lg:border-b lg:last:border-b-0 rounded-xl lg:rounded-none ${asset.flash ? `flash-${asset.flash}` : ""}`}
+            className={`${columns} hover:bg-base-300/40 px-4 lg:px-5 py-3 bg-base-200 lg:bg-transparent border border-base-300 lg:border-0 lg:border-b lg:last:border-b-0 rounded-xl lg:rounded-none ${asset.flash ? `flash-${asset.flash}` : ""}`}
           >
             <div className="flex items-center gap-3 min-w-0">
               {asset.logoUrl ? (
@@ -70,7 +53,7 @@ export default function AssetTable({ assets, type, footer }) {
                 ? formatMarketCap(asset.marketCap)
                 : asset.sector && <span className="badge badge-sm bg-base-300 border-0">{sectorNames[asset.sector] || asset.sector}</span>}
             </p>
-          </div>
+          </Link>
         ))}
       </div>
 
