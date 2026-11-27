@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { sectorNames } from "../helpers/alert";
 import { formatNumber, formatMarketCap, colorOf } from "../helpers/format";
 
@@ -17,10 +18,11 @@ export default function AssetTable({ assets, type, footer }) {
 
       <div className="space-y-2 lg:space-y-0">
         {assets.map((asset) => (
-          <div
+          <Link
+            to={`/assets/${asset.symbol}`}
             // A new key on every price change replays the flash animation.
             key={`${asset.symbol}-${asset.price}`}
-            className={`${columns} px-4 lg:px-5 py-3 bg-base-200 lg:bg-transparent border border-base-300 lg:border-0 lg:border-b lg:last:border-b-0 rounded-xl lg:rounded-none ${asset.flash ? `flash-${asset.flash}` : ""}`}
+            className={`${columns} hover:bg-base-300/40 px-4 lg:px-5 py-3 bg-base-200 lg:bg-transparent border border-base-300 lg:border-0 lg:border-b lg:last:border-b-0 rounded-xl lg:rounded-none ${asset.flash ? `flash-${asset.flash}` : ""}`}
           >
             <div className="flex items-center gap-3 min-w-0">
               {asset.logoUrl ? (
@@ -51,7 +53,7 @@ export default function AssetTable({ assets, type, footer }) {
                 ? formatMarketCap(asset.marketCap)
                 : asset.sector && <span className="badge badge-sm bg-base-300 border-0">{sectorNames[asset.sector] || asset.sector}</span>}
             </p>
-          </div>
+          </Link>
         ))}
       </div>
 

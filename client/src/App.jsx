@@ -5,6 +5,7 @@ import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import MarketsPage from "./pages/MarketsPage";
 import WatchlistPage from "./pages/WatchlistPage";
+import AssetDetailPage from "./pages/AssetDetailPage";
 
 function App() {
   return (
@@ -20,6 +21,7 @@ function App() {
 
         <Route element={<BaseLayout />}>
           <Route path="/markets" element={<MarketsPage />} />
+          <Route path="/assets/:symbol" element={<AssetDetailPage />} />
           <Route path="/watchlist" element={<WatchlistPage />} />
         </Route>
 
