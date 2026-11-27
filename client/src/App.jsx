@@ -6,13 +6,13 @@ import RegisterPage from "./pages/RegisterPage";
 import MarketsPage from "./pages/MarketsPage";
 import WatchlistPage from "./pages/WatchlistPage";
 import AssetDetailPage from "./pages/AssetDetailPage";
+import LandingPage from "./pages/LandingPage";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Until the landing page (E6-03). */}
-        <Route path="/" element={<Navigate to="/markets" />} />
+        <Route path="/" element={<LandingPage />} />
 
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<LoginPage />} />
