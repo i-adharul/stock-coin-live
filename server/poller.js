@@ -69,7 +69,8 @@ function watch(io) {
   io.on("connection", (socket) => {
     start();
     socket.on("disconnect", () => {
-      if (io.engine.clientsCount === 0) stop();
+      // Count sockets, not engine clients: the engine count drops only after this handler has run.
+      if (io.sockets.sockets.size === 0) stop();
     });
   });
 }

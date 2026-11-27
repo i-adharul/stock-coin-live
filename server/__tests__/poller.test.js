@@ -16,19 +16,25 @@ const btc = { price: 61724, change: 896.1, changePercent: 1.47, marketCap: 1, up
 
 let poller, Asset, getQuote, getCoinPrices, setCache, isMarketOpen;
 
-// A fake Socket.IO server: only what the poller uses.
+// A fake Socket.IO server with only what the poller uses. Like the real one, the connected socket is
+// removed before "disconnect" fires, but the engine client count drops only afterwards.
 function fakeIo() {
   const io = new EventEmitter();
+  io.sockets = { sockets: new Map() };
   io.engine = { clientsCount: 0 };
+  let id = 0;
   io.connect = () => {
     const socket = new EventEmitter();
+    socket.id = ++id;
+    io.sockets.sockets.set(socket.id, socket);
     io.engine.clientsCount++;
     io.emit("connection", socket);
     return socket;
   };
   io.disconnect = (socket) => {
-    io.engine.clientsCount--;
+    io.sockets.sockets.delete(socket.id);
     socket.emit("disconnect");
+    io.engine.clientsCount--;
   };
   return io;
 }
