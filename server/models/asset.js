@@ -2,11 +2,7 @@
 const { Model } = require("sequelize");
 
 module.exports = (sequelize, DataTypes) => {
-  class Asset extends Model {
-    static associate(models) {
-      Asset.hasMany(models.Watchlist);
-    }
-  }
+  class Asset extends Model {}
   Asset.init(
     {
       symbol: {

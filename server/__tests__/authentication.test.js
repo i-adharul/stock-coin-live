@@ -31,7 +31,7 @@ async function run(authorization) {
 
 beforeAll(async () => {
   await queryInterface.bulkDelete("Users", null, { truncate: true, cascade: true, restartIdentity: true });
-  user = await User.create({ email: "auth.test@mail.com", password: "authtest" });
+  user = await User.create({ email: "auth.test@mail.com" });
 });
 
 afterAll(async () => {

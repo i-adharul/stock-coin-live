@@ -71,12 +71,6 @@ describe("errorHandler", () => {
     expect(res.body).toEqual({ message: "Not found" });
   });
 
-  test("503 - ServiceUnavailable uses the thrown message", () => {
-    const res = run({ name: "ServiceUnavailable", message: "AI summary is not available right now" });
-    expect(res.statusCode).toBe(503);
-    expect(res.body).toEqual({ message: "AI summary is not available right now" });
-  });
-
   test("500 - unknown errors answer Internal server error", () => {
     jest.spyOn(console, "log").mockImplementation(() => {});
     const res = run(new Error("boom"));

@@ -6,7 +6,7 @@ export default function Navbar() {
 
   function handleLogout() {
     localStorage.clear();
-    navigate("/login");
+    navigate("/");
   }
 
   const linkClass = ({ isActive }) => (isActive ? "btn btn-primary btn-sm" : "btn btn-ghost btn-sm");
@@ -20,9 +20,6 @@ export default function Navbar() {
         <div className="flex items-center gap-1">
           <NavLink to="/markets" className={linkClass}>
             Pasar
-          </NavLink>
-          <NavLink to="/watchlist" className={linkClass}>
-            Watchlist
           </NavLink>
           <span className="hidden md:inline text-sm text-muted px-2">{localStorage.getItem("email")}</span>
           <button className="btn btn-ghost btn-sm text-muted" onClick={handleLogout}>

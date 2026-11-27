@@ -27,11 +27,6 @@ function errorHandler(err, req, res, next) {
     message = err.message || "Not found";
   }
 
-  if (err.name === "ServiceUnavailable") {
-    status = 503;
-    message = err.message;
-  }
-
   if (status === 500) console.log(err);
 
   res.status(status).json({ message });

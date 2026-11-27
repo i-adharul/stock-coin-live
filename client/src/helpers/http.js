@@ -14,10 +14,9 @@ http.interceptors.response.use(
   (response) => response,
   (err) => {
     // A stored token was rejected (expired, or the user is gone after the daily demo reset).
-    // A 401 without a token is a wrong login and is left to the page.
     if (err.response?.status === 401 && localStorage.getItem("access_token")) {
       localStorage.clear();
-      window.location.href = "/login";
+      window.location.href = "/";
       // Never settles, so the caller does not show an error before the page reloads.
       return new Promise(() => {});
     }
@@ -25,9 +24,9 @@ http.interceptors.response.use(
   }
 );
 
-// Log in (normal or demo) and keep the session. Shared by the login page and the landing page.
-export async function startSession(url, body) {
-  const { data } = await http.post(url, body);
+// The one way in: log in as the demo user and keep the session.
+export async function startDemo() {
+  const { data } = await http.post("/demo-login");
   localStorage.setItem("access_token", data.access_token);
   localStorage.setItem("email", data.email);
 }
