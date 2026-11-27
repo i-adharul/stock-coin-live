@@ -36,5 +36,6 @@ router.post("/demo-login", UserController.demoLogin);
 router.use(authentication);
 
 router.get("/assets", AssetController.getAssets);
+router.get("/assets/:symbol", AssetController.getAsset);
 
 module.exports = router;

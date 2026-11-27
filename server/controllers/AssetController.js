@@ -1,14 +1,38 @@
 const { Asset } = require("../models");
-const { getCache } = require("../helpers/cache");
+const { getCache, setCache } = require("../helpers/cache");
 const { isMarketOpen, nextOpen } = require("../helpers/market");
+const { getProfile, getCompanyNews, getCryptoNews } = require("../helpers/finnhub");
 
-// Prices come only from Redis (written by the poller). If Redis is down the list still loads, without prices.
-async function cachedPrice(symbol) {
+const PROFILE_TTL = 24 * 60 * 60; // a company profile hardly changes
+const NEWS_TTL = 30 * 60; // fresh enough, and at most 2 Finnhub calls per hour per asset
+
+// Prices come only from Redis (written by the poller). If Redis is down the page still loads, without them.
+async function cachedValue(key) {
   try {
-    return await getCache(`price:${symbol}`);
+    return await getCache(key);
   } catch (err) {
     return null;
   }
+}
+
+// Profile and news: read Redis first and call Finnhub only on a miss (quota). If Finnhub fails and
+// nothing is cached, the page still loads without this part (VX-05).
+async function cachedOrFetch(key, ttl, fetchData) {
+  const cached = await cachedValue(key);
+  if (cached) return cached;
+  try {
+    const data = await fetchData();
+    await setCache(key, data, ttl);
+    return data;
+  } catch (err) {
+    return null;
+  }
+}
+
+// Company news needs a date range: the last 7 days.
+function lastWeek() {
+  const day = (date) => date.toISOString().slice(0, 10);
+  return [day(new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)), day(new Date())];
 }
 
 class AssetController {
@@ -24,7 +48,7 @@ class AssetController {
 
       const data = await Promise.all(
         assets.map(async (asset) => {
-          const price = await cachedPrice(asset.symbol);
+          const price = await cachedValue(`price:${asset.symbol}`);
           return {
             id: asset.id,
             symbol: asset.symbol,
@@ -46,6 +70,50 @@ class AssetController {
         market: { usStockOpen: isMarketOpen(), opensAt: nextOpen().toISOString() },
         assets: data,
       });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  static async getAsset(req, res, next) {
+    try {
+      const symbol = req.params.symbol.toUpperCase();
+      const asset = await Asset.findOne({ where: { symbol } });
+      if (!asset) throw { name: "NotFound", message: "Asset not found" };
+
+      const price = (await cachedValue(`price:${symbol}`)) || {};
+      const data = { id: asset.id, symbol: asset.symbol, name: asset.name, type: asset.type };
+
+      if (asset.type === "stock") {
+        const [from, to] = lastWeek();
+        data.sector = asset.sector;
+        data.logoUrl = asset.logoUrl;
+        data.quote = {
+          price: price.price ?? null,
+          change: price.change ?? null,
+          changePercent: price.changePercent ?? null,
+          high: price.high ?? null,
+          low: price.low ?? null,
+          open: price.open ?? null,
+          previousClose: price.previousClose ?? null,
+          updatedAt: price.updatedAt ?? null,
+        };
+        data.profile = await cachedOrFetch(`profile:${symbol}`, PROFILE_TTL, () => getProfile(symbol));
+        data.news = (await cachedOrFetch(`news:${symbol}`, NEWS_TTL, () => getCompanyNews(symbol, from, to))) || [];
+      } else {
+        data.logoUrl = asset.logoUrl;
+        data.quote = {
+          price: price.price ?? null,
+          change24h: price.change ?? null,
+          changePercent24h: price.changePercent ?? null,
+          marketCap: price.marketCap ?? null,
+          updatedAt: price.updatedAt ?? null,
+        };
+        // One shared key: the crypto news is the same for the 5 coins.
+        data.news = (await cachedOrFetch("news:crypto", NEWS_TTL, () => getCryptoNews())) || [];
+      }
+
+      res.status(200).json(data);
     } catch (err) {
       next(err);
     }
