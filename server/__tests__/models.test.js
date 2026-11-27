@@ -1,4 +1,4 @@
-const { User, Asset, Watchlist, sequelize } = require("../models");
+const { User, Asset, sequelize } = require("../models");
 const { comparePassword } = require("../helpers/bcrypt");
 const { queryInterface } = sequelize;
 
@@ -27,16 +27,5 @@ describe("models", () => {
       name: "SequelizeValidationError",
       errors: [expect.objectContaining({ message: "Type must be stock or coin" })],
     });
-  });
-
-  test("the same asset cannot be in one user's watchlist twice", async () => {
-    const user = await User.findOne({ where: { email: "user@mail.com" } });
-    const asset = await Asset.create({ symbol: "BTC", name: "Bitcoin", type: "coin", coingeckoId: "bitcoin" });
-
-    await Watchlist.create({ UserId: user.id, AssetId: asset.id });
-    await expect(Watchlist.create({ UserId: user.id, AssetId: asset.id })).rejects.toMatchObject({
-      name: "SequelizeUniqueConstraintError",
-    });
-    expect(await Watchlist.count()).toBe(1);
   });
 });

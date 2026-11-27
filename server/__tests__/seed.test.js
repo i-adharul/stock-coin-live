@@ -1,5 +1,5 @@
 const { Sequelize } = require("sequelize");
-const { User, Asset, Watchlist, sequelize } = require("../models");
+const { User, Asset, sequelize } = require("../models");
 const { comparePassword } = require("../helpers/bcrypt");
 const seeder = require("../seeders/20261127090000-seed-demo-data");
 const { queryInterface } = sequelize;
@@ -32,14 +32,6 @@ describe("demo data seeder", () => {
         [25, "XRP", "ripple"],
       ]);
       expect(await Asset.count({ where: { type: "stock", sector: null } })).toBe(0);
-
-      const watchlist = await Watchlist.findAll({ include: Asset, order: [["id", "ASC"]] });
-      expect(watchlist.map((el) => [el.UserId, el.Asset.symbol])).toEqual([
-        [1, "AAPL"],
-        [1, "NVDA"],
-        [1, "BTC"],
-        [1, "ETH"],
-      ]);
     }
   });
 });

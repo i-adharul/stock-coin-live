@@ -3,11 +3,7 @@ const { Model } = require("sequelize");
 const { hashPassword } = require("../helpers/bcrypt");
 
 module.exports = (sequelize, DataTypes) => {
-  class User extends Model {
-    static associate(models) {
-      User.hasMany(models.Watchlist);
-    }
-  }
+  class User extends Model {}
   User.init(
     {
       email: {
