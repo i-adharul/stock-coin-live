@@ -108,4 +108,14 @@ describe("GET /assets/:symbol/insight", () => {
     expect(body).toEqual({ message: "AI summary is not available right now" });
     expect(setCache).not.toHaveBeenCalledWith("insight:AAPL", expect.anything(), expect.anything());
   });
+
+  test("503 - Redis down: Gemini is not called at all", async () => {
+    getCache.mockRejectedValue(new Error("The client is offline"));
+
+    const { status, body } = await get("AAPL");
+
+    expect(status).toBe(503);
+    expect(body).toEqual({ message: "AI summary is not available right now" });
+    expect(generateText).not.toHaveBeenCalled();
+  });
 });
