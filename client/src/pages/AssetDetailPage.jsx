@@ -27,6 +27,7 @@ export default function AssetDetailPage() {
   const { symbol } = useParams();
   const [asset, setAsset] = useState(null);
   const [error, setError] = useState(null);
+  const [insight, setInsight] = useState(null);
 
   useEffect(() => {
     // Detail data lives only on this page, so it is kept in local state (no extra Redux slice).
@@ -58,6 +59,14 @@ export default function AssetDetailPage() {
       socket.off("prices", onPrices);
       socket.disconnect();
     };
+  }, [symbol]);
+
+  // The AI summary comes in its own request, so the page does not wait for Gemini. Once per page open.
+  useEffect(() => {
+    http
+      .get(`/assets/${symbol}/insight`)
+      .then(({ data }) => setInsight({ symbol, data }))
+      .catch(() => setInsight({ symbol, failed: true }));
   }, [symbol]);
 
   const back = (
@@ -105,6 +114,8 @@ export default function AssetDetailPage() {
   }
 
   const { quote, profile, news } = asset;
+  // A summary of another symbol (after navigating) counts as still loading.
+  const summary = insight && insight.symbol === symbol ? insight : null;
   const isCoin = asset.type === "coin";
   const percent = isCoin ? quote.changePercent24h : quote.changePercent;
 
@@ -170,6 +181,29 @@ export default function AssetDetailPage() {
           <Stat label="Kapitalisasi pasar" value={formatMarketCap(profile?.marketCap)} />
         </div>
       )}
+
+      <section className="bg-base-200 border border-base-300 rounded-xl p-5 sm:p-7">
+        <h2 className="text-xl font-bold flex items-center gap-2">
+          <span className="text-primary">✦</span> Ringkasan AI
+        </h2>
+        {!summary && (
+          <div className="space-y-2 mt-4" aria-label="Memuat ringkasan">
+            {["w-full", "w-full", "w-11/12", "w-2/3"].map((width, i) => (
+              <div key={i} className={`skeleton h-4 ${width} bg-base-300`} />
+            ))}
+          </div>
+        )}
+        {summary?.failed && <p className="text-muted mt-3">Ringkasan AI belum tersedia. Coba lagi nanti.</p>}
+        {summary?.data && (
+          <>
+            <p className="mt-3 leading-relaxed">{summary.data.summary}</p>
+            <p className="text-sm text-muted mt-4 pt-4 border-t border-base-300">
+              Dibuat oleh Gemini · {summary.data.cached ? `disimpan ${timeAgo(summary.data.generatedAt)}` : "baru saja"} ·
+              Bukan saran keuangan.
+            </p>
+          </>
+        )}
+      </section>
 
       <section>
         <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
