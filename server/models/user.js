@@ -1,7 +1,7 @@
 "use strict";
 const { Model } = require("sequelize");
-const { hashPassword } = require("../helpers/bcrypt");
 
+// Only the demo account exists (no register or password): visitors enter with one click.
 module.exports = (sequelize, DataTypes) => {
   class User extends Model {}
   User.init(
@@ -9,21 +9,7 @@ module.exports = (sequelize, DataTypes) => {
       email: {
         type: DataTypes.STRING,
         allowNull: false,
-        unique: { msg: "Email must be unique" },
-        validate: {
-          notNull: { msg: "Email is required" },
-          notEmpty: { msg: "Email is required" },
-          isEmail: { msg: "Invalid email format" },
-        },
-      },
-      password: {
-        type: DataTypes.STRING,
-        allowNull: false,
-        validate: {
-          notNull: { msg: "Password is required" },
-          notEmpty: { msg: "Password is required" },
-          len: { args: [5], msg: "Password must be at least 5 characters" },
-        },
+        unique: true,
       },
     },
     {
@@ -31,10 +17,5 @@ module.exports = (sequelize, DataTypes) => {
       modelName: "User",
     }
   );
-
-  User.beforeCreate((user) => {
-    user.password = hashPassword(user.password);
-  });
-
   return User;
 };

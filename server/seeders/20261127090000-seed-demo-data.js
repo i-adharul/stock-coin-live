@@ -1,10 +1,9 @@
 "use strict";
-const { hashPassword } = require("../helpers/bcrypt");
 const assets = require("../../data/assets.json");
 
 const now = new Date();
 
-const users = [{ email: "demo@mail.com", password: hashPassword("demo123"), createdAt: now, updatedAt: now }];
+const users = [{ email: "demo@mail.com", createdAt: now, updatedAt: now }];
 
 const assetRows = assets.map((el) => ({ ...el, createdAt: now, updatedAt: now }));
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router";
+import { Navigate, useNavigate } from "react-router";
 import Logo from "../components/Logo";
-import { startSession } from "../helpers/http";
+import { startDemo } from "../helpers/http";
 import { showError } from "../helpers/alert";
 
 const GITHUB = "https://github.com/i-adharul/stock-coin-live";
@@ -64,7 +64,7 @@ export default function LandingPage() {
   async function tryDemo() {
     try {
       setLoading(true);
-      await startSession("/demo-login");
+      await startDemo();
       navigate("/markets");
     } catch (err) {
       showError(err);
@@ -90,9 +90,9 @@ export default function LandingPage() {
             <a href="#di-balik-layar">Di balik layar</a>
             <a href="#faq">FAQ</a>
           </div>
-          <Link to="/login" className="btn btn-sm btn-outline border-base-300">
-            Masuk
-          </Link>
+          <button className="btn btn-sm btn-primary" disabled={loading} onClick={tryDemo}>
+            Coba demo
+          </button>
         </nav>
       </header>
 
@@ -105,9 +105,9 @@ export default function LandingPage() {
         </p>
         <div className="flex flex-wrap gap-3 mt-8">
           {demoButton}
-          <Link to="/login" className="btn btn-outline border-base-300">
-            Masuk
-          </Link>
+          <a href={GITHUB} target="_blank" rel="noopener noreferrer" className="btn btn-outline border-base-300">
+            Lihat kode di GitHub
+          </a>
         </div>
       </section>
 

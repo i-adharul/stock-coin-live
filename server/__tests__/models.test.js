@@ -1,5 +1,4 @@
-const { User, Asset, sequelize } = require("../models");
-const { comparePassword } = require("../helpers/bcrypt");
+const { Asset, sequelize } = require("../models");
 const { queryInterface } = sequelize;
 
 const options = { truncate: true, cascade: true, restartIdentity: true };
@@ -16,12 +15,6 @@ afterAll(async () => {
 });
 
 describe("models", () => {
-  test("User password is hashed before it is saved", async () => {
-    const user = await User.create({ email: "user@mail.com", password: "12345" });
-    expect(user.password).not.toBe("12345");
-    expect(comparePassword("12345", user.password)).toBe(true);
-  });
-
   test("Asset type must be stock or coin", async () => {
     await expect(Asset.create({ symbol: "GOLD", name: "Gold", type: "metal" })).rejects.toMatchObject({
       name: "SequelizeValidationError",

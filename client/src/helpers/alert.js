@@ -2,15 +2,9 @@ import Swal from "sweetalert2";
 
 // The API answers in English (api_doc.md); the UI shows Indonesian. Unknown messages are shown as-is.
 const messages = {
-  "Email is required": "Email wajib diisi.",
-  "Invalid email format": "Format email tidak valid.",
-  "Email must be unique": "Email sudah terdaftar.",
-  "Password is required": "Password wajib diisi.",
-  "Password must be at least 5 characters": "Password minimal 5 karakter.",
-  "Invalid email/password": "Email atau password salah.",
+  "Not found": "Demo sedang tidak tersedia. Coba lagi sebentar lagi.",
   "Internal server error": "Terjadi kesalahan di server. Coba lagi sebentar.",
-  "Asset not found": "Aset tidak ditemukan.",
-};
+}
 
 // Sector names in the data are English too.
 export const sectorNames = {
@@ -28,7 +22,7 @@ export function errorMessage(err) {
   return messages[message] || message;
 }
 
-// A small toast in the corner, so a failed star click does not block the page.
+// A small toast in the corner, so an error does not block the page.
 export function showError(err) {
   return Swal.fire({
     toast: true,
@@ -40,8 +34,4 @@ export function showError(err) {
     background: "#131a22",
     color: "#e6edf3",
   });
-}
-
-export function showSuccess(title, text) {
-  return Swal.fire({ icon: "success", title, text, background: "#131a22", color: "#e6edf3", confirmButtonColor: "#f59e0b" });
 }

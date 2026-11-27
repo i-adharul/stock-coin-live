@@ -6,7 +6,7 @@ export default function Navbar() {
 
   function handleLogout() {
     localStorage.clear();
-    navigate("/login");
+    navigate("/");
   }
 
   const linkClass = ({ isActive }) => (isActive ? "btn btn-primary btn-sm" : "btn btn-ghost btn-sm");
