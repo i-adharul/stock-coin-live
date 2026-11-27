@@ -13,6 +13,16 @@ const messages = {
   "Internal server error": "Terjadi kesalahan di server. Coba lagi sebentar.",
 };
 
+// Sector names in the data are English too.
+export const sectorNames = {
+  Technology: "Teknologi",
+  Communication: "Komunikasi",
+  Consumer: "Konsumer",
+  Financial: "Keuangan",
+  Healthcare: "Kesehatan",
+  Energy: "Energi",
+};
+
 export function errorMessage(err) {
   const message = err.response?.data?.message;
   if (!message) return "Tidak bisa terhubung ke server. Coba lagi sebentar.";
