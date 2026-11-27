@@ -221,7 +221,8 @@ _Response (200 - OK)_
       "price": 231.42,
       "change": -1.18,
       "changePercent": -0.51,
-      "updatedAt": "2026-11-26T04:00:00.000Z"
+      "updatedAt": "2026-11-26T04:00:00.000Z",
+      "marketCap": null
     },
     {
       "id": 21,
@@ -233,14 +234,15 @@ _Response (200 - OK)_
       "price": 96350.12,
       "change": 1210.5,
       "changePercent": 1.27,
-      "updatedAt": "2026-11-26T07:41:30.000Z"
+      "updatedAt": "2026-11-26T07:41:30.000Z",
+      "marketCap": 1910000000000
     },
     ...
   ]
 }
 ```
 
-Note: `price`, `change`, `changePercent`, and `updatedAt` are `null` when no price has been cached yet.
+Note: `price`, `change`, `changePercent`, `updatedAt`, and `marketCap` are `null` when no price has been cached yet. `marketCap` (USD) is filled for coins only; stocks always have `null` (the stock market cap is on `GET /assets/:symbol`).
 
 Note: `market.opensAt` is the next US market opening (09:30 New York time on a weekday; holidays are not counted). While the market is open, it is the next trading day's opening. An unknown `type` or `sector` returns an empty `assets` list.
 

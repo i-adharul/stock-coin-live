@@ -54,7 +54,7 @@ One role: **User** (logged in). Anyone can register; a demo user is ready.
 | -- | ----------- |
 | VX-01 | **One-click demo**: "Coba sebagai Demo" on the login page; the demo user already has 2 stocks and 2 coins in the watchlist |
 | VX-02 | **Live is obvious**: a pulsing "LIVE" dot, "Diperbarui 12 detik lalu", and price cells that flash on change |
-| VX-03 | **Coins first when stocks sleep**: when the US market is closed, the Coins tab opens by default and the Stocks tab shows "Pasar saham AS tutup (buka 21.30–04.00 WIB). Harga yang tampil adalah harga penutupan terakhir." |
+| VX-03 | **Coins first when stocks sleep**: when the US market is closed, the Coins tab opens by default and the Stocks tab shows "Pasar saham AS tutup (buka Senin 21.30–04.00 WIB). Harga yang tampil adalah harga penutupan terakhir." The day and WIB hours come from `market.opensAt` (09:30–16:00 New York), so they are right with and without US daylight saving time (21.30–04.00 WIB in winter, 20.30–03.00 WIB in summer) |
 | VX-04 | **AI summary on demand**: the detail page shows a summary card with "Dibuat oleh Gemini · disimpan 2 jam lalu". First load shows a skeleton, not a blank space |
 | VX-05 | **Graceful failure**: if Finnhub, CoinGecko, or Gemini fails, show the last cached data with a small warning, never a broken page |
 | VX-06 | **Daily demo reset** of the demo watchlist at 03:00 WIB |

@@ -9,6 +9,12 @@ function formatNumber(value, sign, percent) {
   return (value < 0 ? "−" : "+") + text;
 }
 
+// Short market cap for the coin tab, for example "$1.24T".
+function formatMarketCap(value) {
+  if (value == null) return "—";
+  return value.toLocaleString("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 });
+}
+
 function colorOf(value) {
   if (value == null || value === 0) return "text-muted";
   return value > 0 ? "text-up" : "text-down";
@@ -25,7 +31,7 @@ export default function AssetTable({ assets, type, footer }) {
         <span className="text-right">Harga (USD)</span>
         <span className="text-right">{type === "coin" ? "Perubahan 24 jam" : "Perubahan"}</span>
         <span className="text-right">Perubahan %</span>
-        <span className="pl-6">{type === "coin" ? "" : "Sektor"}</span>
+        <span className="pl-6">{type === "coin" ? "Kapitalisasi pasar" : "Sektor"}</span>
       </div>
 
       <div className="space-y-2 lg:space-y-0">
@@ -59,8 +65,10 @@ export default function AssetTable({ assets, type, footer }) {
             <p className={`hidden lg:block text-right tabular-nums ${colorOf(asset.changePercent)}`}>
               {asset.changePercent == null ? "—" : `${formatNumber(asset.changePercent, true, true)}%`}
             </p>
-            <p className="hidden lg:block pl-6">
-              {asset.sector && <span className="badge badge-sm bg-base-300 border-0">{sectorNames[asset.sector] || asset.sector}</span>}
+            <p className="hidden lg:block pl-6 tabular-nums">
+              {asset.type === "coin"
+                ? formatMarketCap(asset.marketCap)
+                : asset.sector && <span className="badge badge-sm bg-base-300 border-0">{sectorNames[asset.sector] || asset.sector}</span>}
             </p>
           </div>
         ))}

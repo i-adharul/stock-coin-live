@@ -75,15 +75,23 @@ describe("GET /assets", () => {
       change: 1.51,
       changePercent: 0.4265,
       updatedAt: "2026-11-25T21:00:00.000Z",
+      marketCap: null,
     });
     expect(body.assets[20]).toMatchObject({ id: 21, symbol: "BTC", type: "coin", sector: null, price: 61724, change: 896.1 });
+  });
+
+  test("200 - coins carry the market cap from the price cache, stocks have null", async () => {
+    const { body } = await request(app).get("/assets?type=coin").set("Authorization", `Bearer ${token}`);
+
+    expect(body.assets[0]).toMatchObject({ symbol: "BTC", marketCap: 1241751394300 });
+    expect(body.assets[1]).toMatchObject({ symbol: "ETH", price: null, marketCap: null });
   });
 
   test("200 - price fields are null when nothing is cached yet", async () => {
     const { body } = await request(app).get("/assets").set("Authorization", `Bearer ${token}`);
 
     const msft = body.assets.find((el) => el.symbol === "MSFT");
-    expect(msft).toMatchObject({ price: null, change: null, changePercent: null, updatedAt: null });
+    expect(msft).toMatchObject({ price: null, change: null, changePercent: null, updatedAt: null, marketCap: null });
   });
 
   test("200 - ?type=stock and ?type=coin", async () => {
