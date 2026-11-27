@@ -1,10 +1,25 @@
+import { BrowserRouter, Routes, Route, Navigate } from "react-router";
+import BaseLayout from "./layouts/BaseLayout";
+import LoginPage from "./pages/LoginPage";
+import MarketsPage from "./pages/MarketsPage";
+import WatchlistPage from "./pages/WatchlistPage";
+
 function App() {
   return (
-    <main className="min-h-screen bg-base-100 grid place-items-center px-4">
-      <h1 className="text-2xl font-bold">
-        Stock &amp; Coin <span className="text-primary">Live</span>
-      </h1>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        {/* Until the landing page (E6-03). */}
+        <Route path="/" element={<Navigate to="/markets" />} />
+        <Route path="/login" element={<LoginPage />} />
+
+        <Route element={<BaseLayout />}>
+          <Route path="/markets" element={<MarketsPage />} />
+          <Route path="/watchlist" element={<WatchlistPage />} />
+        </Route>
+
+        <Route path="*" element={<Navigate to="/" />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
