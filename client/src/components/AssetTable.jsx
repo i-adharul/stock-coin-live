@@ -78,6 +78,7 @@ export default function AssetTable({ assets, type, footer }) {
               <p className={`text-sm lg:hidden ${colorOf(asset.changePercent)}`}>
                 {asset.changePercent == null ? "—" : `${formatNumber(asset.changePercent, true, true)}%`}
               </p>
+              {asset.type === "coin" && <p className="text-xs text-muted lg:hidden">Kap. {formatMarketCap(asset.marketCap)}</p>}
             </div>
             <p className={`hidden lg:block text-right tabular-nums ${colorOf(asset.change)}`}>{formatNumber(asset.change, true)}</p>
             <p className={`hidden lg:block text-right tabular-nums ${colorOf(asset.changePercent)}`}>
