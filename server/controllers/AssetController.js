@@ -2,9 +2,11 @@ const { Asset } = require("../models");
 const { getCache, setCache } = require("../helpers/cache");
 const { isMarketOpen, nextOpen } = require("../helpers/market");
 const { getProfile, getCompanyNews, getCryptoNews } = require("../helpers/finnhub");
+const { generateText } = require("../helpers/gemini");
 
 const PROFILE_TTL = 24 * 60 * 60; // a company profile hardly changes
 const NEWS_TTL = 30 * 60; // fresh enough, and at most 2 Finnhub calls per hour per asset
+const INSIGHT_TTL = 6 * 60 * 60; // Gemini at most once per asset per 6 hours (PRD section 8)
 
 // Prices come only from Redis (written by the poller). If Redis is down the page still loads, without them.
 async function cachedValue(key) {
@@ -33,6 +35,29 @@ async function cachedOrFetch(key, ttl, fetchData) {
 function lastWeek() {
   const day = (date) => date.toISOString().slice(0, 10);
   return [day(new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)), day(new Date())];
+}
+
+// One shared key for the crypto news: it is the same for the 5 coins.
+function newsOf(asset) {
+  if (asset.type === "coin") return cachedOrFetch("news:crypto", NEWS_TTL, () => getCryptoNews());
+  const [from, to] = lastWeek();
+  return cachedOrFetch(`news:${asset.symbol}`, NEWS_TTL, () => getCompanyNews(asset.symbol, from, to));
+}
+
+// The prompt uses only data the app already has (cached price and news), in Indonesian.
+function insightPrompt(asset, price, news) {
+  const kind = asset.type === "coin" ? "aset kripto" : `saham sektor ${asset.sector}`;
+  const lines = [
+    "Tulis ringkasan dalam bahasa Indonesia, 3 sampai 5 kalimat, teks biasa tanpa markdown, untuk investor pemula.",
+    "Jelaskan apa aset ini, pergerakan harganya, dan tema berita terbarunya.",
+    "Jangan menyarankan membeli atau menjual, dan jangan menambah angka yang tidak ada di data.",
+    "",
+    `Aset: ${asset.name} (${asset.symbol}), ${kind}`,
+  ];
+  if (price) lines.push(`Harga terakhir: ${price.price} USD, perubahan ${Number(price.changePercent).toFixed(2)}%`);
+  lines.push("Judul berita terbaru:");
+  (news || []).forEach((el) => lines.push(`- ${el.headline}`));
+  return lines.join("\n");
 }
 
 class AssetController {
@@ -85,7 +110,6 @@ class AssetController {
       const data = { id: asset.id, symbol: asset.symbol, name: asset.name, type: asset.type };
 
       if (asset.type === "stock") {
-        const [from, to] = lastWeek();
         data.sector = asset.sector;
         data.logoUrl = asset.logoUrl;
         data.quote = {
@@ -99,7 +123,6 @@ class AssetController {
           updatedAt: price.updatedAt ?? null,
         };
         data.profile = await cachedOrFetch(`profile:${symbol}`, PROFILE_TTL, () => getProfile(symbol));
-        data.news = (await cachedOrFetch(`news:${symbol}`, NEWS_TTL, () => getCompanyNews(symbol, from, to))) || [];
       } else {
         data.logoUrl = asset.logoUrl;
         data.quote = {
@@ -109,11 +132,43 @@ class AssetController {
           marketCap: price.marketCap ?? null,
           updatedAt: price.updatedAt ?? null,
         };
-        // One shared key: the crypto news is the same for the 5 coins.
-        data.news = (await cachedOrFetch("news:crypto", NEWS_TTL, () => getCryptoNews())) || [];
       }
+      data.news = (await newsOf(asset)) || [];
 
       res.status(200).json(data);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  static async getInsight(req, res, next) {
+    try {
+      const symbol = req.params.symbol.toUpperCase();
+      const asset = await Asset.findOne({ where: { symbol } });
+      if (!asset) throw { name: "NotFound", message: "Asset not found" };
+
+      const key = `insight:${symbol}`;
+      const cached = await cachedValue(key);
+      if (cached) return res.status(200).json({ symbol, ...cached, cached: true });
+
+      const price = await cachedValue(`price:${symbol}`);
+      const news = await newsOf(asset);
+
+      let summary;
+      try {
+        summary = await generateText(insightPrompt(asset, price, news));
+      } catch (err) {
+        throw { name: "ServiceUnavailable", message: "AI summary is not available right now" };
+      }
+
+      const insight = { summary, generatedAt: new Date().toISOString() };
+      try {
+        await setCache(key, insight, INSIGHT_TTL);
+      } catch (err) {
+        // Redis down: the summary is still shown, it is just not saved.
+      }
+
+      res.status(200).json({ symbol, ...insight, cached: false });
     } catch (err) {
       next(err);
     }

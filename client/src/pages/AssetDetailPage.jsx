@@ -41,9 +41,9 @@ export default function AssetDetailPage() {
       if (!item) return;
       setAsset((old) => {
         if (!old) return old;
-        // Same price (for example the first event after a server restart): no flash.
+        // Flash only when there was a price before and it changed (same rule as the Markets page).
         let flash = null;
-        if (item.price !== old.quote.price) flash = item.price > old.quote.price ? "up" : "down";
+        if (old.quote.price != null && item.price !== old.quote.price) flash = item.price > old.quote.price ? "up" : "down";
         const quote =
           old.type === "coin"
             ? { ...old.quote, price: item.price, change24h: item.change, changePercent24h: item.changePercent, updatedAt: item.updatedAt }
