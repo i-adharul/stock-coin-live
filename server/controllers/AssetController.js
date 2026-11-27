@@ -148,7 +148,13 @@ class AssetController {
       if (!asset) throw { name: "NotFound", message: "Asset not found" };
 
       const key = `insight:${symbol}`;
-      const cached = await cachedValue(key);
+      let cached;
+      try {
+        cached = await getCache(key);
+      } catch (err) {
+        // Without Redis every visit would call Gemini again; refuse instead of using up the daily quota.
+        throw { name: "ServiceUnavailable", message: "AI summary is not available right now" };
+      }
       if (cached) return res.status(200).json({ symbol, ...cached, cached: true });
 
       const price = await cachedValue(`price:${symbol}`);
