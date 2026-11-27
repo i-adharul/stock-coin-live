@@ -40,7 +40,6 @@ export default function MarketsPage() {
     socket.on("disconnect", onDisconnect);
     socket.connect();
 
-    // Re-render every second for "Diperbarui N detik lalu".
     const timer = setInterval(() => setNow(Date.now()), 1000);
 
     return () => {

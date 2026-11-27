@@ -8,8 +8,6 @@ const messages = {
   "Password is required": "Password wajib diisi.",
   "Password must be at least 5 characters": "Password minimal 5 karakter.",
   "Invalid email/password": "Email atau password salah.",
-  "Not found": "Data tidak ditemukan.",
-  "Invalid token": "Sesi Anda berakhir, silakan masuk lagi.",
   "Internal server error": "Terjadi kesalahan di server. Coba lagi sebentar.",
   "Asset is already in your watchlist": "Aset ini sudah ada di watchlist Anda.",
   "Asset is not in your watchlist": "Aset ini sudah tidak ada di watchlist Anda.",
