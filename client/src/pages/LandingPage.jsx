@@ -17,7 +17,7 @@ const features = [
   ["Jam bursa dalam WIB", "Saat bursa AS tutup, banner menunjukkan kapan buka lagi dalam WIB dan tab Koin dibuka lebih dulu."],
 ];
 const steps = [
-  ["Masuk dengan satu klik", "Pakai akun demo, tanpa daftar dan tanpa password."],
+  ["Masuk dengan satu klik", "Pakai akun demo, tanpa membuat akun dan tanpa password."],
   ["Lihat harga bergerak", "Pilih tab Saham atau Koin. Harga diperbarui otomatis tiap 30 detik."],
   ["Buka aset untuk detailnya", "Halaman detail menampilkan harga, statistik harian, dan berita terbaru."],
 ];
@@ -149,7 +149,7 @@ export default function LandingPage() {
         <div className="bg-base-200 border border-primary/30 rounded-xl p-6 sm:p-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div>
             <h2 className="text-2xl font-bold">Coba Stock & Coin Live sekarang</h2>
-            <p className="text-muted mt-1">Masuk dengan satu klik, tanpa daftar dan tanpa password.</p>
+            <p className="text-muted mt-1">Masuk dengan satu klik, tanpa membuat akun dan tanpa password.</p>
           </div>
           {demoButton}
         </div>
