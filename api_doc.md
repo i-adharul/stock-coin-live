@@ -242,6 +242,8 @@ _Response (200 - OK)_
 
 Note: `price`, `change`, `changePercent`, and `updatedAt` are `null` when no price has been cached yet.
 
+Note: `market.opensAt` is the next US market opening (09:30 New York time on a weekday; holidays are not counted). While the market is open, it is the next trading day's opening. An unknown `type` or `sector` returns an empty `assets` list.
+
 &nbsp;
 
 ## 5. GET /assets/:symbol
