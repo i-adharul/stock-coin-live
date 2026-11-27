@@ -5,10 +5,20 @@ import AssetTable from "../components/AssetTable";
 import { sectorNames } from "../helpers/alert";
 import socket from "../helpers/socket";
 
+// "Senin 21.30–04.00" in WIB. A trading day is always 6.5 hours, so the close follows from the open,
+// and the WIB hours are right with and without US daylight saving time.
+function marketHours(opensAt) {
+  const open = new Date(opensAt);
+  const close = new Date(open.getTime() + 6.5 * 60 * 60 * 1000);
+  const wib = { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" };
+  const day = open.toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta", weekday: "long" });
+  return `${day} ${open.toLocaleTimeString("id-ID", wib)}–${close.toLocaleTimeString("id-ID", wib)}`;
+}
+
 export default function MarketsPage() {
-  const { data, error } = useSelector((state) => state.asset);
+  const { data, market, error } = useSelector((state) => state.asset);
   const dispatch = useDispatch();
-  const [tab, setTab] = useState("stock");
+  const [chosenTab, setTab] = useState(null);
   const [sector, setSector] = useState("");
   const [connected, setConnected] = useState(false);
   const [updatedAt, setUpdatedAt] = useState(null);
@@ -41,6 +51,8 @@ export default function MarketsPage() {
     };
   }, [dispatch]);
 
+  // VX-03: until the user picks a tab, show coins while the US market is closed (coins trade 24 hours).
+  const tab = chosenTab || (market && !market.usStockOpen ? "coin" : "stock");
   const stocks = data.filter((el) => el.type === "stock");
   const coins = data.filter((el) => el.type === "coin");
   const shown = tab === "stock" ? stocks.filter((el) => !sector || el.sector === sector) : coins;
@@ -108,6 +120,21 @@ export default function MarketsPage() {
           {connected && seconds !== null && <span className="text-muted">Diperbarui {seconds} detik lalu</span>}
         </div>
       </div>
+
+      {tab === "stock" && market && !market.usStockOpen && (
+        <div className="flex gap-3 items-start border-l-4 border-primary bg-base-200 rounded-lg p-4 text-sm">
+          <span className="text-primary font-bold">!</span>
+          <p>
+            Pasar saham AS tutup (buka {marketHours(market.opensAt)} WIB). Harga yang tampil adalah harga penutupan
+            terakhir.
+          </p>
+        </div>
+      )}
+      {tab === "coin" && (
+        <p className="border-l-4 border-up bg-up/10 rounded-lg p-4 text-sm">
+          Kripto diperdagangkan 24 jam. Harga diperbarui tiap 30 detik.
+        </p>
+      )}
 
       {tab === "stock" && (
         <div className="flex gap-2 overflow-x-auto pb-1">
