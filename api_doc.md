@@ -5,8 +5,7 @@
 _User_
 
 ```
-- email : string, required, unique, email format
-- password : string, required, min length 5
+- email : string, required, unique (only the seeded demo user)
 ```
 
 _Asset_
@@ -20,37 +19,17 @@ _Asset_
 - logoUrl : string
 ```
 
-_Watchlist_
-
-```
-- UserId : integer, required
-- AssetId : integer, required
-- (UserId, AssetId) unique together
-```
-
-## Relationship
-
-- `User` has many `Watchlist`
-- `Asset` has many `Watchlist`
-- `Watchlist` belongs to `User` and `Asset`
-
 ## Endpoints
 
 List of available endpoints:
 
 - `GET /health`
-- `POST /register`
-- `POST /login`
 - `POST /demo-login` (only when `DEMO_MODE=true`)
 
 Routes below need authentication:
 
 - `GET /assets`
 - `GET /assets/:symbol`
-- `GET /assets/:symbol/insight`
-- `GET /watchlist`
-- `POST /watchlist`
-- `DELETE /watchlist/:assetId`
 
 Socket.io event:
 
@@ -82,87 +61,11 @@ _Response (503 - Service Unavailable)_
 
 &nbsp;
 
-## 1. POST /register
-
-Request:
-
-- body:
-
-```json
-{
-  "email": "string",
-  "password": "string"
-}
-```
-
-_Response (201 - Created)_
-
-```json
-{
-  "id": "integer",
-  "email": "string"
-}
-```
-
-_Response (400 - Bad Request)_
-
-```json
-{ "message": "Email is required" }
-OR
-{ "message": "Invalid email format" }
-OR
-{ "message": "Email must be unique" }
-OR
-{ "message": "Password is required" }
-OR
-{ "message": "Password must be at least 5 characters" }
-```
-
-&nbsp;
-
-## 2. POST /login
-
-Request:
-
-- body:
-
-```json
-{
-  "email": "string",
-  "password": "string"
-}
-```
-
-_Response (200 - OK)_
-
-```json
-{
-  "access_token": "string",
-  "email": "string"
-}
-```
-
-_Response (400 - Bad Request)_
-
-```json
-{ "message": "Email is required" }
-OR
-{ "message": "Password is required" }
-```
-
-_Response (401 - Unauthorized)_
-
-```json
-{ "message": "Invalid email/password" }
-```
-
-&nbsp;
-
-## 3. POST /demo-login
+## 1. POST /demo-login
 
 Description:
 
-- Log in as the seeded demo user with one click. Only exists when `DEMO_MODE=true`; otherwise 404.
+- Log in as the seeded demo user with one click. This is the only way in: there is no sign-up or password. Only exists when `DEMO_MODE=true`; otherwise 404.
 
 _Response (200 - OK)_
 
@@ -181,7 +84,7 @@ _Response (404 - Not Found)_
 
 &nbsp;
 
-## 4. GET /assets
+## 2. GET /assets
 
 Description:
 
@@ -248,7 +151,7 @@ Note: `market.opensAt` is the next US market opening (09:30 New York time on a w
 
 &nbsp;
 
-## 5. GET /assets/:symbol
+## 3. GET /assets/:symbol
 
 Request:
 
@@ -325,142 +228,6 @@ _Response (404 - Not Found)_
 
 ```json
 { "message": "Asset not found" }
-```
-
-&nbsp;
-
-## 6. GET /assets/:symbol/insight
-
-Description:
-
-- AI summary of the asset in Indonesian. Cached in Redis for 6 hours per asset; Gemini is called only on a cache miss.
-
-Request:
-
-- headers:
-
-```json
-{ "Authorization": "Bearer <access_token>" }
-```
-
-_Response (200 - OK)_
-
-```json
-{
-  "symbol": "AAPL",
-  "summary": "string (3-5 sentences, Indonesian)",
-  "generatedAt": "2026-11-26T05:12:00.000Z",
-  "cached": true
-}
-```
-
-_Response (404 - Not Found)_
-
-```json
-{ "message": "Asset not found" }
-```
-
-_Response (503 - Service Unavailable)_
-
-```json
-{ "message": "AI summary is not available right now" }
-```
-
-&nbsp;
-
-## 7. GET /watchlist
-
-Request:
-
-- headers:
-
-```json
-{ "Authorization": "Bearer <access_token>" }
-```
-
-_Response (200 - OK)_
-
-```json
-[
-  {
-    "id": 1,
-    "AssetId": 1,
-    "Asset": {
-      "symbol": "AAPL",
-      "name": "Apple Inc.",
-      "type": "stock",
-      "price": 231.42,
-      "changePercent": -0.51
-    }
-  },
-  ...
-]
-```
-
-&nbsp;
-
-## 8. POST /watchlist
-
-Request:
-
-- headers:
-
-```json
-{ "Authorization": "Bearer <access_token>" }
-```
-
-- body:
-
-```json
-{ "assetId": "integer" }
-```
-
-_Response (201 - Created)_
-
-```json
-{
-  "id": 5,
-  "UserId": 1,
-  "AssetId": 21
-}
-```
-
-_Response (400 - Bad Request)_
-
-```json
-{ "message": "assetId is required" }
-OR
-{ "message": "Asset is already in your watchlist" }
-```
-
-_Response (404 - Not Found)_
-
-```json
-{ "message": "Asset not found" }
-```
-
-&nbsp;
-
-## 9. DELETE /watchlist/:assetId
-
-Request:
-
-- headers:
-
-```json
-{ "Authorization": "Bearer <access_token>" }
-```
-
-_Response (200 - OK)_
-
-```json
-{ "message": "Asset removed from your watchlist" }
-```
-
-_Response (404 - Not Found)_
-
-```json
-{ "message": "Asset is not in your watchlist" }
 ```
 
 &nbsp;
