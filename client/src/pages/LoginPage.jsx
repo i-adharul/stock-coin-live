@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import http from "../helpers/http";
+import { startSession } from "../helpers/http";
 import { errorMessage } from "../helpers/alert";
 
 export default function LoginPage() {
@@ -14,9 +14,7 @@ export default function LoginPage() {
     try {
       setLoading(body ? "login" : "demo");
       setError(null);
-      const { data } = await http.post(url, body);
-      localStorage.setItem("access_token", data.access_token);
-      localStorage.setItem("email", data.email);
+      await startSession(url, body);
       navigate("/markets");
     } catch (err) {
       if (body) {

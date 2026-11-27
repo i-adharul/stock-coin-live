@@ -25,4 +25,11 @@ http.interceptors.response.use(
   }
 );
 
+// Log in (normal or demo) and keep the session. Shared by the login page and the landing page.
+export async function startSession(url, body) {
+  const { data } = await http.post(url, body);
+  localStorage.setItem("access_token", data.access_token);
+  localStorage.setItem("email", data.email);
+}
+
 export default http;
