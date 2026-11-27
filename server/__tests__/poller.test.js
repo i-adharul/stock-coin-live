@@ -3,7 +3,8 @@ const { EventEmitter } = require("events");
 jest.mock("../models", () => ({ Asset: { findAll: jest.fn() } }));
 jest.mock("../helpers/finnhub");
 jest.mock("../helpers/coingecko");
-jest.mock("../helpers/cache");
+// With a factory, so the real cache module (and its Redis connection) is never loaded.
+jest.mock("../helpers/cache", () => ({ setCache: jest.fn(), getCache: jest.fn() }));
 jest.mock("../helpers/market");
 
 const stocks = [{ symbol: "AAPL" }, { symbol: "MSFT" }];

@@ -2,6 +2,7 @@ const express = require("express");
 const { sequelize } = require("../models");
 const redis = require("../config/redis");
 const UserController = require("../controllers/UserController");
+const AssetController = require("../controllers/AssetController");
 const authentication = require("../middlewares/authentication");
 const router = express.Router();
 
@@ -33,5 +34,7 @@ router.post("/login", UserController.login);
 router.post("/demo-login", UserController.demoLogin);
 
 router.use(authentication);
+
+router.get("/assets", AssetController.getAssets);
 
 module.exports = router;
