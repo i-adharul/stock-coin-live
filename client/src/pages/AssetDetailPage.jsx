@@ -4,6 +4,7 @@ import http from "../helpers/http";
 import socket from "../helpers/socket";
 import { errorMessage, sectorNames } from "../helpers/alert";
 import { formatNumber, formatMarketCap, colorOf } from "../helpers/format";
+import { StarButton } from "../components/AssetTable";
 
 // "2 jam yang lalu" for the news list.
 function timeAgo(iso) {
@@ -151,15 +152,18 @@ export default function AssetDetailPage() {
           </div>
         </div>
 
-        <div key={quote.price} className={`sm:text-right rounded-lg px-2 ${asset.flash ? `flash-${asset.flash}` : ""}`}>
-          <p className="text-3xl sm:text-4xl font-bold tabular-nums">
-            {formatNumber(quote.price)} <span className="text-sm font-normal text-muted">USD</span>
-          </p>
-          <p className={`tabular-nums mt-1 ${colorOf(percent)}`}>
-            {isCoin
-              ? `${percent == null ? "—" : formatNumber(percent, true, true) + "%"} (24 jam)`
-              : `${formatNumber(quote.change, true)} (${percent == null ? "—" : formatNumber(percent, true, true) + "%"})`}
-          </p>
+        <div className="flex flex-col sm:items-end gap-3">
+          <div key={quote.price} className={`sm:text-right rounded-lg px-2 ${asset.flash ? `flash-${asset.flash}` : ""}`}>
+            <p className="text-3xl sm:text-4xl font-bold tabular-nums">
+              {formatNumber(quote.price)} <span className="text-sm font-normal text-muted">USD</span>
+            </p>
+            <p className={`tabular-nums mt-1 ${colorOf(percent)}`}>
+              {isCoin
+                ? `${percent == null ? "—" : formatNumber(percent, true, true) + "%"} (24 jam)`
+                : `${formatNumber(quote.change, true)} (${percent == null ? "—" : formatNumber(percent, true, true) + "%"})`}
+            </p>
+          </div>
+          <StarButton assetId={asset.id} withLabel />
         </div>
       </section>
 
