@@ -1,13 +1,28 @@
 const express = require("express");
 const { sequelize } = require("../models");
+const redis = require("../config/redis");
 const router = express.Router();
 
 router.get("/health", async (req, res) => {
+  let database = "ok";
+  let cache = "ok";
+
   try {
     await sequelize.authenticate();
-    res.status(200).json({ status: "ok", database: "ok" });
   } catch (err) {
-    res.status(503).json({ status: "error", database: "error" });
+    database = "error";
+  }
+
+  try {
+    await redis.ping();
+  } catch (err) {
+    cache = "error";
+  }
+
+  if (database === "ok" && cache === "ok") {
+    res.status(200).json({ status: "ok", database, redis: cache });
+  } else {
+    res.status(503).json({ status: "error", database, redis: cache });
   }
 });
 
