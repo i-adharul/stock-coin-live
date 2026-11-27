@@ -10,7 +10,7 @@ const options = { truncate: true, cascade: true, restartIdentity: true };
 
 beforeAll(async () => {
   await queryInterface.bulkDelete("Users", null, options);
-  // A registered user comes first on purpose: demo login must pick the demo account by email.
+  // Another user comes first on purpose: demo login must pick the demo account by email.
   await User.create({ email: "other@mail.com" });
   // The test database is not seeded, so the demo account is created here.
   await User.create({ email: "demo@mail.com" });

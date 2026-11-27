@@ -23,7 +23,7 @@ const steps = [
 ];
 const faqs = [
   ["Kenapa harga saham tidak bergerak siang hari?", "Bursa saham AS buka pukul 21.30–04.00 WIB (20.30–03.00 WIB saat musim panas AS). Di luar jam itu yang tampil adalah harga penutupan terakhir, sementara kripto tetap bergerak 24 jam."],
-  ["Apakah ini saran investasi?", "Bukan. Ini proyek portofolio; data dan ringkasan AI hanya untuk informasi."],
+  ["Apakah ini saran investasi?", "Bukan. Ini proyek portofolio; datanya hanya untuk informasi."],
   ["Apakah data demo direset?", "Ya, setiap hari pukul 03.00 WIB data demo kembali ke awal."],
   ["Dari mana datanya?", "Harga dan berita saham dari Finnhub, harga koin dari CoinGecko."],
 ];

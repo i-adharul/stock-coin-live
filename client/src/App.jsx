@@ -15,7 +15,7 @@ function App() {
           <Route path="/assets/:symbol" element={<AssetDetailPage />} />
         </Route>
 
-        {/* Old addresses (/login, /register, /watchlist) and unknown ones go back to the landing page. */}
+        {/* Old and unknown addresses go back to the landing page. */}
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
     </BrowserRouter>
