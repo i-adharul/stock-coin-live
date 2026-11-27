@@ -7,7 +7,10 @@ export function formatNumber(value, sign, percent) {
   return (value < 0 ? "−" : "+") + text;
 }
 
-// Short market cap, for example "$1.24T".
+export function formatPercent(value) {
+  return value == null ? "—" : `${formatNumber(value, true, true)}%`;
+}
+
 export function formatMarketCap(value) {
   if (value == null) return "—";
   return value.toLocaleString("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 });
@@ -18,7 +21,6 @@ export function colorOf(value) {
   return value > 0 ? "text-up" : "text-down";
 }
 
-// "2 jam yang lalu" (news, AI summary, old prices).
 export function timeAgo(iso) {
   const minutes = Math.round((new Date(iso).getTime() - Date.now()) / 60000);
   const format = new Intl.RelativeTimeFormat("id", { numeric: "auto" });

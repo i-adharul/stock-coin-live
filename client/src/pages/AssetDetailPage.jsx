@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router";
 import http from "../helpers/http";
 import socket from "../helpers/socket";
 import { errorMessage, sectorNames } from "../helpers/alert";
-import { formatNumber, formatMarketCap, colorOf, timeAgo, staleWarning } from "../helpers/format";
+import { formatNumber, formatMarketCap, colorOf, timeAgo, staleWarning, formatPercent } from "../helpers/format";
 import { StarButton } from "../components/AssetTable";
 
 function Stat({ label, value, className = "" }) {
@@ -28,7 +28,6 @@ export default function AssetDetailPage() {
       .then(({ data }) => setAsset(data))
       .catch((err) => setError({ symbol, message: err.response?.status === 404 ? "notFound" : errorMessage(err) }));
 
-    // Live price from the same "prices" event as the Markets page.
     function onPrices(items) {
       const item = items.find((el) => el.symbol === symbol.toUpperCase());
       if (!item) return;
@@ -69,22 +68,12 @@ export default function AssetDetailPage() {
 
   // Data of another symbol (after navigating) counts as still loading.
   const message = error && error.symbol === symbol ? error.message : null;
-  if (message === "notFound") {
-    return (
-      <div className="bg-base-200 border border-base-300 rounded-xl p-10 text-center">
-        <p className="text-xl font-semibold">Aset tidak ditemukan</p>
-        <p className="text-muted mt-1">Tidak ada aset dengan simbol "{symbol}".</p>
-        <Link to="/markets" className="btn btn-primary btn-sm mt-5">
-          Kembali ke Pasar
-        </Link>
-      </div>
-    );
-  }
   if (message) {
+    const notFound = message === "notFound";
     return (
       <div role="alert" className="bg-base-200 border border-base-300 rounded-xl p-10 text-center">
-        <p className="text-xl font-semibold">Detail aset gagal dimuat</p>
-        <p className="text-muted mt-1">{message}</p>
+        <p className="text-xl font-semibold">{notFound ? "Aset tidak ditemukan" : "Detail aset gagal dimuat"}</p>
+        <p className="text-muted mt-1">{notFound ? `Tidak ada aset dengan simbol "${symbol}".` : message}</p>
         <Link to="/markets" className="btn btn-primary btn-sm mt-5">
           Kembali ke Pasar
         </Link>
@@ -95,11 +84,7 @@ export default function AssetDetailPage() {
     return (
       <div className="space-y-4" aria-label="Memuat">
         <div className="skeleton h-32 w-full rounded-xl bg-base-200" />
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-          {Array.from({ length: 5 }, (_, i) => (
-            <div key={i} className="skeleton h-20 rounded-xl bg-base-200" />
-          ))}
-        </div>
+        <div className="skeleton h-20 w-full rounded-xl bg-base-200" />
         <div className="skeleton h-64 w-full rounded-xl bg-base-200" />
       </div>
     );
@@ -151,8 +136,8 @@ export default function AssetDetailPage() {
             </p>
             <p className={`tabular-nums mt-1 ${colorOf(percent)}`}>
               {isCoin
-                ? `${percent == null ? "—" : formatNumber(percent, true, true) + "%"} (24 jam)`
-                : `${formatNumber(quote.change, true)} (${percent == null ? "—" : formatNumber(percent, true, true) + "%"})`}
+                ? `${formatPercent(percent)} (24 jam)`
+                : `${formatNumber(quote.change, true)} (${formatPercent(percent)})`}
             </p>
             {stale && <p className="text-xs text-primary mt-1">⚠ {stale}</p>}
           </div>
@@ -164,7 +149,7 @@ export default function AssetDetailPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Stat
             label="Perubahan 24 jam"
-            value={`${formatNumber(quote.change24h, true)} (${percent == null ? "—" : formatNumber(percent, true, true) + "%"})`}
+            value={`${formatNumber(quote.change24h, true)} (${formatPercent(percent)})`}
             className={colorOf(percent)}
           />
           <Stat label="Kapitalisasi pasar" value={formatMarketCap(quote.marketCap)} />
