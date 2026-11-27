@@ -62,6 +62,8 @@ export const addToWatchlist = (assetId) => async (dispatch) => {
     await dispatch(fetchWatchlist());
   } catch (err) {
     showError(err);
+    // Refused by the server (for example added in another tab): reload, so the star shows the real state.
+    if (err.response) dispatch(fetchWatchlist());
   } finally {
     dispatch(clearBusy(assetId));
   }
@@ -75,7 +77,8 @@ export const removeFromWatchlist = (assetId) => async (dispatch, getState) => {
     dispatch(removeItem(assetId));
     await http.delete(`/watchlist/${assetId}`);
   } catch (err) {
-    if (item) dispatch(restoreItem(item));
+    // 404 means it is already gone (for example removed in another tab), so the row stays away.
+    if (item && err.response?.status !== 404) dispatch(restoreItem(item));
     showError(err);
   } finally {
     dispatch(clearBusy(assetId));
