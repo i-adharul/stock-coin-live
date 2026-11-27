@@ -1,11 +1,128 @@
-// Placeholder until E3-01 (stocks and coins tabs).
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchAssets, applyPrices } from "../features/assetSlice";
+import AssetTable from "../components/AssetTable";
+import { sectorNames } from "../helpers/alert";
+import socket from "../helpers/socket";
+
 export default function MarketsPage() {
+  const { data, error } = useSelector((state) => state.asset);
+  const dispatch = useDispatch();
+  const [tab, setTab] = useState("stock");
+  const [sector, setSector] = useState("");
+  const [connected, setConnected] = useState(false);
+  const [updatedAt, setUpdatedAt] = useState(null);
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    dispatch(fetchAssets()).then(() => setUpdatedAt(Date.now()));
+
+    function onPrices(items) {
+      dispatch(applyPrices(items));
+      setUpdatedAt(Date.now());
+    }
+    const onConnect = () => setConnected(true);
+    const onDisconnect = () => setConnected(false);
+
+    socket.on("prices", onPrices);
+    socket.on("connect", onConnect);
+    socket.on("disconnect", onDisconnect);
+    socket.connect();
+
+    // Re-render every second for "Diperbarui N detik lalu".
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+
+    return () => {
+      socket.off("prices", onPrices);
+      socket.off("connect", onConnect);
+      socket.off("disconnect", onDisconnect);
+      socket.disconnect();
+      clearInterval(timer);
+    };
+  }, [dispatch]);
+
+  const stocks = data.filter((el) => el.type === "stock");
+  const coins = data.filter((el) => el.type === "coin");
+  const shown = tab === "stock" ? stocks.filter((el) => !sector || el.sector === sector) : coins;
+  const seconds = updatedAt ? Math.max(0, Math.round((now - updatedAt) / 1000)) : null;
+
+  const tabClass = (name) => `btn btn-sm gap-2 ${tab === name ? "btn-primary" : "btn-ghost"}`;
+  const pillClass = (name) => `btn btn-xs sm:btn-sm shrink-0 ${sector === name ? "btn-primary" : "bg-base-200 border-base-300"}`;
+
+  let content;
+  if (data.length === 0 && !error) {
+    content = (
+      <div className="space-y-2" aria-label="Memuat">
+        {Array.from({ length: 8 }, (_, i) => (
+          <div key={i} className="skeleton h-14 w-full rounded-xl bg-base-200" />
+        ))}
+      </div>
+    );
+  } else if (error && data.length === 0) {
+    content = (
+      <div role="alert" className="bg-base-200 border border-base-300 rounded-xl p-8 text-center">
+        <p className="font-semibold">Data pasar gagal dimuat</p>
+        <p className="text-sm text-muted mt-1">{error}</p>
+        <button className="btn btn-primary btn-sm mt-4" onClick={() => dispatch(fetchAssets())}>
+          Coba lagi
+        </button>
+      </div>
+    );
+  } else {
+    content = (
+      <AssetTable
+        assets={shown}
+        type={tab}
+        footer={tab === "stock" ? `${shown.length} saham · Data dari Finnhub` : "5 koin · Data dari CoinGecko"}
+      />
+    );
+  }
+
   return (
-    <div className="space-y-2">
-      <h1 className="text-2xl font-bold">Pasar</h1>
-      <p className="text-muted tabular-nums">
-        <span className="text-up">+1,27%</span> · <span className="text-down">-0,51%</span>
-      </p>
+    <div className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex gap-1 bg-base-200 border border-base-300 rounded-xl p-1 w-fit">
+          <button className={tabClass("stock")} onClick={() => setTab("stock")}>
+            Saham <span className="badge badge-sm">{stocks.length}</span>
+          </button>
+          <button className={tabClass("coin")} onClick={() => setTab("coin")}>
+            Koin <span className="badge badge-sm">{coins.length}</span>
+          </button>
+        </div>
+
+        <div className="flex items-center gap-3 text-sm">
+          {connected ? (
+            <span className="flex items-center gap-2 border border-primary/40 bg-primary/10 text-primary font-semibold rounded-md px-2.5 py-1">
+              <span className="relative flex w-2 h-2">
+                <span className="absolute inline-flex w-full h-full rounded-full bg-primary opacity-75 animate-ping" />
+                <span className="relative inline-flex w-2 h-2 rounded-full bg-primary" />
+              </span>
+              LIVE
+            </span>
+          ) : (
+            <span className="flex items-center gap-2 text-muted">
+              <span className="w-2 h-2 rounded-full bg-muted" />
+              Terputus, mencoba menyambung lagi...
+            </span>
+          )}
+          {connected && seconds !== null && <span className="text-muted">Diperbarui {seconds} detik lalu</span>}
+        </div>
+      </div>
+
+      {tab === "stock" && (
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          <button className={pillClass("")} onClick={() => setSector("")}>
+            Semua sektor
+          </button>
+          {Object.keys(sectorNames).map((el) => (
+            <button key={el} className={pillClass(el)} onClick={() => setSector(el)}>
+              {sectorNames[el]}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {content}
     </div>
   );
 }
