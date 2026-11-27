@@ -3,6 +3,7 @@ const { sequelize } = require("../models");
 const redis = require("../config/redis");
 const UserController = require("../controllers/UserController");
 const AssetController = require("../controllers/AssetController");
+const WatchlistController = require("../controllers/WatchlistController");
 const authentication = require("../middlewares/authentication");
 const router = express.Router();
 
@@ -38,5 +39,9 @@ router.use(authentication);
 router.get("/assets", AssetController.getAssets);
 router.get("/assets/:symbol", AssetController.getAsset);
 router.get("/assets/:symbol/insight", AssetController.getInsight);
+
+router.get("/watchlist", WatchlistController.getWatchlist);
+router.post("/watchlist", WatchlistController.addToWatchlist);
+router.delete("/watchlist/:assetId", WatchlistController.removeFromWatchlist);
 
 module.exports = router;
