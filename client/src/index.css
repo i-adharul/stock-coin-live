@@ -1,5 +1,8 @@
 @import "tailwindcss";
-@plugin "daisyui";
+/* Only our own theme: the built-in "dark" theme would otherwise take over when the OS is in dark mode. */
+@plugin "daisyui" {
+  themes: false;
+}
 
 /* Colours from docs/screens.md (Theme). */
 @plugin "daisyui/theme" {
