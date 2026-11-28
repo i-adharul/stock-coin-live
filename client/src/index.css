@@ -19,6 +19,15 @@
   --color-neutral-content: #8b98a5;
   --color-success: #22c55e;
   --color-error: #ef4444;
+  /* Shapes the built-in themes used to give (same values as daisyUI's light and dark). */
+  --radius-selector: 0.5rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
 }
 
 @theme {
