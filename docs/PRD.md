@@ -52,7 +52,7 @@ One role: **User** (the demo user). There is no sign-up: visitors enter with the
 | ID | Requirement |
 | -- | ----------- |
 | VX-01 | **One-click demo**: "Coba sebagai Demo" on the landing page is the only way in (no sign-up, no password) |
-| VX-02 | **Live is obvious**: a pulsing "LIVE" dot, "Diperbarui 12 detik lalu", and price cells that flash on change |
+| VX-02 | **Live is obvious**: a pulsing "LIVE" dot, "Perubahan harga terakhir 12 detik lalu" (prices are checked every 30 s and sent only when they change), and price cells that flash on change |
 | VX-03 | **Coins first when stocks sleep**: when the US market is closed, the Coins tab opens by default and the Stocks tab shows "Pasar saham AS tutup (buka Senin 21.30–04.00 WIB). Harga yang tampil adalah harga penutupan terakhir." The day and WIB hours come from `market.opensAt` (09:30–16:00 New York), so they are right with and without US daylight saving time (21.30–04.00 WIB in winter, 20.30–03.00 WIB in summer) |
 | VX-04 | Removed in E6-04 (AI summary) |
 | VX-05 | **Graceful failure**: if Finnhub or CoinGecko fails, show the last cached data with a small warning, never a broken page |
@@ -154,6 +154,7 @@ Work follows GitHub flow. One story = one short-lived branch (for example `e2-02
 | E6-03 | Landing page S00 (`/`), logged-in users go to `/markets` (VX-09) | M |
 | E6-02 | Demo reset script and cron (VX-06) | S |
 | E6-04 | Trim scope: remove the AI summary, register/login, and the watchlist; 4 routes, under 2,000 lines | M |
+| E6-05 | Small UI fixes: keep the amber theme in OS dark mode, drop the lone navbar link, clearer price-change texts, one Redis log line per outage | S |
 | E7-01 | Deploy on the shared EC2: pm2, nginx (with WebSocket upgrade headers), Redis in Docker, Neon | M |
 | E7-02 | README final (VX-08) | S |
 

@@ -120,7 +120,7 @@ export default function MarketsPage() {
               Terputus, mencoba menyambung lagi...
             </span>
           )}
-          {connected && seconds !== null && <span className="text-muted">Diperbarui {seconds} detik lalu</span>}
+          {connected && seconds !== null && <span className="text-muted">Perubahan harga terakhir {seconds} detik lalu</span>}
           {stale && <span className="text-primary">⚠ {stale}</span>}
         </div>
       </div>
@@ -136,7 +136,7 @@ export default function MarketsPage() {
       )}
       {tab === "coin" && (
         <p className="border-l-4 border-up bg-up/10 rounded-lg p-4 text-sm">
-          Kripto diperdagangkan 24 jam. Harga diperbarui tiap 30 detik.
+          Kripto diperdagangkan 24 jam. Harga dicek tiap 30 detik dan berubah saat sumber data memperbarui (biasanya 1–2 menit).
         </p>
       )}
 
