@@ -18,7 +18,7 @@ const features = [
 ];
 const steps = [
   ["Masuk dengan satu klik", "Pakai akun demo, tanpa membuat akun dan tanpa password."],
-  ["Lihat harga bergerak", "Pilih tab Saham atau Koin. Harga diperbarui otomatis tiap 30 detik."],
+  ["Lihat harga bergerak", "Pilih tab Saham atau Koin. Harga dicek tiap 30 detik dan berubah di layar saat sumber data memperbarui."],
   ["Buka aset untuk detailnya", "Halaman detail menampilkan harga, statistik harian, dan berita terbaru."],
 ];
 const faqs = [
