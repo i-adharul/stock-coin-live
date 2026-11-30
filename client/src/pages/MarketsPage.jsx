@@ -22,16 +22,12 @@ export default function MarketsPage() {
   const [chosenTab, setTab] = useState(null);
   const [sector, setSector] = useState("");
   const [connected, setConnected] = useState(false);
-  const [updatedAt, setUpdatedAt] = useState(null);
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
-    dispatch(fetchAssets()).then(() => setUpdatedAt(Date.now()));
+    dispatch(fetchAssets());
 
-    function onPrices(items) {
-      dispatch(applyPrices(items));
-      setUpdatedAt(Date.now());
-    }
+    const onPrices = (items) => dispatch(applyPrices(items));
     const onConnect = () => setConnected(true);
     const onDisconnect = () => setConnected(false);
 
@@ -59,7 +55,10 @@ export default function MarketsPage() {
   // Stock prices are expected to be old while the market is closed, so only coins (always) and open-market stocks warn.
   const newest = (list) => list.reduce((max, el) => (el.updatedAt && el.updatedAt > max ? el.updatedAt : max), "");
   const stale = tab === "coin" ? staleWarning(newest(coins)) : market?.usStockOpen ? staleWarning(newest(stocks)) : null;
-  const seconds = updatedAt ? Math.max(0, Math.round((now - updatedAt) / 1000)) : null;
+  // Age of the newest provider price on this tab, so it survives page changes; closed-market stocks show no age.
+  const lastPrice = tab === "coin" ? newest(coins) : market?.usStockOpen ? newest(stocks) : "";
+  const seconds = lastPrice ? Math.max(0, Math.round((now - new Date(lastPrice).getTime()) / 1000)) : null;
+  const age = seconds < 60 ? `${seconds} detik` : `${Math.floor(seconds / 60)} menit`;
 
   const tabClass = (name) => `btn btn-sm gap-2 ${tab === name ? "btn-primary" : "btn-ghost"}`;
   const pillClass = (name) => `btn btn-xs sm:btn-sm shrink-0 ${sector === name ? "btn-primary" : "bg-base-200 border-base-300"}`;
@@ -120,7 +119,7 @@ export default function MarketsPage() {
               Terputus, mencoba menyambung lagi...
             </span>
           )}
-          {connected && seconds !== null && <span className="text-muted">Perubahan harga terakhir {seconds} detik lalu</span>}
+          {connected && seconds !== null && <span className="text-muted">Perubahan harga terakhir {age} lalu</span>}
           {stale && <span className="text-primary">⚠ {stale}</span>}
         </div>
       </div>

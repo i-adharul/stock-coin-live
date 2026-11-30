@@ -52,7 +52,7 @@ One role: **User** (the demo user). There is no sign-up: visitors enter with the
 | ID | Requirement |
 | -- | ----------- |
 | VX-01 | **One-click demo**: "Coba sebagai Demo" on the landing page is the only way in (no sign-up, no password) |
-| VX-02 | **Live is obvious**: a pulsing "LIVE" dot, "Perubahan harga terakhir 12 detik lalu" (prices are checked every 30 s and sent only when they change), and price cells that flash on change |
+| VX-02 | **Live is obvious**: a pulsing "LIVE" dot, "Perubahan harga terakhir 12 detik lalu" (counted from the newest price time from the data source, per tab, and hidden on the Saham tab while the US market is closed; prices are checked every 30 s and sent only when they change), and price cells that flash on change |
 | VX-03 | **Coins first when stocks sleep**: when the US market is closed, the Coins tab opens by default and the Stocks tab shows "Pasar saham AS tutup (buka Senin 21.30–04.00 WIB). Harga yang tampil adalah harga penutupan terakhir." The day and WIB hours come from `market.opensAt` (09:30–16:00 New York), so they are right with and without US daylight saving time (21.30–04.00 WIB in winter, 20.30–03.00 WIB in summer) |
 | VX-04 | Removed in E6-04 (AI summary) |
 | VX-05 | **Graceful failure**: if Finnhub or CoinGecko fails, show the last cached data with a small warning, never a broken page |
