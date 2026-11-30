@@ -155,7 +155,7 @@ Work follows GitHub flow. One story = one short-lived branch (for example `e2-02
 | E6-02 | Demo reset script and cron (VX-06) | S |
 | E6-04 | Trim scope: remove the AI summary, register/login, and the watchlist; 4 routes, under 2,000 lines | M |
 | E6-05 | Small UI fixes: keep the amber theme in OS dark mode, drop the lone navbar link, clearer price-change texts, one Redis log line per outage | S |
-| E7-01 | Deploy on the shared EC2: pm2, nginx (with WebSocket upgrade headers), Redis in Docker, Neon | M |
+| E7-01 | Deploy on the shared EC2: pm2, nginx (with WebSocket upgrade headers), Redis installed on the server (localhost only), Neon | M |
 | E7-02 | README final (VX-08) | S |
 
 ## 11. Assumptions and dependencies

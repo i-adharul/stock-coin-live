@@ -2,7 +2,11 @@
 
 A live dashboard for 20 large US stocks and 5 major crypto coins: prices move on the screen without refreshing, and each asset has a detail page with its daily numbers and the latest news.
 
-Demo: link added after deploy.
+Live demo: **https://market.adharul.my.id** (one click, no sign-up). API health: https://market-api.adharul.my.id/health
+
+| Landing page | Markets, stocks tab | Asset detail on a phone |
+| --- | --- | --- |
+| ![Landing page](docs/screenshots/landing-desktop.png) | ![Markets page with the stocks tab and the market-closed banner](docs/screenshots/markets-desktop.png) | <img src="docs/screenshots/detail-phone.png" alt="Apple detail page on a phone" width="220"> |
 
 **Not financial advice.** The app shows public market data for learning only.
 
@@ -93,6 +97,13 @@ npm test                      # Finnhub, CoinGecko, and the cache are mocked whe
 
 The tests use the local Redis (database 1) and the test database. CI runs the same tests with PostgreSQL and Redis services, and lints and builds the client, on every pull request.
 
+## Production
+
+- **Client**: Vercel, built from `client/` with `VITE_API_URL`. `client/vercel.json` sends every route to `index.html`, so a refresh on `/markets` or `/assets/AAPL` works.
+- **Server**: one shared EC2 instance. nginx is the only entry (HTTPS with Let's Encrypt via certbot) and passes the WebSocket upgrade headers for Socket.IO; the app port is not public. pm2 keeps the app running and restarts it after a reboot.
+- **Redis**: installed on the same server (no Docker there), listening on localhost only, with a small memory limit; it holds cached data only.
+- **Database**: PostgreSQL on Neon. The production config turns on SSL (Neon accepts encrypted connections only) and turns off SQL logging.
+
 ## Operations
 
 ### Daily demo reset
@@ -111,7 +122,7 @@ npm run reset:demo
 On the server, one crontab line (`crontab -e`). Cron uses the server clock, which is UTC on EC2, so 03:00 WIB is 20:00 UTC:
 
 ```
-0 20 * * * cd /home/ubuntu/stock-coin-live/server && NODE_ENV=production npm run reset:demo >> /home/ubuntu/logs/stock-coin-live-reset.log 2>&1
+0 20 * * * cd /srv/stock-coin-live/server && NODE_ENV=production /usr/bin/npm run reset:demo >> /home/ubuntu/logs/stock-coin-live-reset.log 2>&1
 ```
 
-Adjust the paths to the real checkout and create the log folder first (`mkdir -p /home/ubuntu/logs`). If Node.js was installed with nvm, cron does not see it: use the full path from `which npm`. `sequelize-cli` is a dev dependency, so install the server with `npm ci` (not `--omit=dev`).
+This is the line used on the live server. Adjust the paths to your own checkout and create the log folder first (`mkdir -p /home/ubuntu/logs`). If Node.js was installed with nvm, cron does not see it: use the full path from `which npm`. `sequelize-cli` is a dev dependency, so install the server with `npm ci` (not `--omit=dev`).
