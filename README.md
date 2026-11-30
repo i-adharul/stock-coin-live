@@ -2,7 +2,11 @@
 
 A live dashboard for 20 large US stocks and 5 major crypto coins: prices move on the screen without refreshing, and each asset has a detail page with its daily numbers and the latest news.
 
-Demo: link added after deploy.
+Live demo: **https://market.adharul.my.id** (one click, no sign-up). API health: https://market-api.adharul.my.id/health
+
+| Landing page | Markets, stocks tab | Asset detail on a phone |
+| --- | --- | --- |
+| ![Landing page](docs/screenshots/landing-desktop.png) | ![Markets page with the stocks tab and the market-closed banner](docs/screenshots/markets-desktop.png) | <img src="docs/screenshots/detail-phone.png" alt="Apple detail page on a phone" width="220"> |
 
 **Not financial advice.** The app shows public market data for learning only.
 
